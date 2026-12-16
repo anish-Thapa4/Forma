@@ -1,0 +1,82 @@
+export const accents = {
+  purple: "#c4b5fd",
+  blue: "#3b82f6",
+  green: "#22c55e",
+  orange: "#f97316",
+  red: "#ef4444",
+  mono: "var(--ink)",
+};
+export const fonts = [
+  "Instrument Sans",
+  "Bricolage Grotesque",
+  "Manrope",
+  "Source Serif 4",
+  "DM Sans",
+  "Inter",
+];
+export const options = {
+  mode: ["system", "light", "dark"],
+  design: ["Classic", "Frosted", "Brutalism", "Terrace", "Gazette"],
+  accent: Object.keys(accents),
+  headingFont: fonts,
+  bodyFont: fonts,
+  still: [false, true],
+};
+export const defaults = {
+  mode: "system",
+  design: "Classic",
+  accent: "purple",
+  headingFont: fonts[1],
+  bodyFont: fonts[0],
+  still: false,
+};
+export function pack(appearance) {
+  return JSON.stringify(
+    { type: "forma.appearance", version: 1, appearance },
+    null,
+    2,
+  );
+}
+export function parse(raw) {
+  const { type, version, appearance } = JSON.parse(raw);
+  if (
+    type !== "forma.appearance" ||
+    version !== 1 ||
+    !appearance ||
+    Object.keys(appearance).length !== 6 ||
+    Object.entries(options).some(([k, list]) => !list.includes(appearance[k]))
+  )
+    throw Error("Invalid appearance");
+  return appearance;
+}
+export function load(key) {
+  try {
+    return parse(localStorage.getItem(key));
+  } catch {
+    return defaults;
+  }
+}
+export function apply(a) {
+  const root = document.documentElement;
+  Object.assign(root.dataset, {
+    design: a.design,
+    mode: a.mode,
+    still: a.still,
+    effectiveMode:
+      a.mode === "system"
+        ? matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light"
+        : a.mode,
+  });
+  for (const role of ["heading", "body"])
+    root.style.setProperty(
+      "--" + role + "-face",
+      '"' + a[role + "Font"] + ' Variable"',
+    );
+  root.style.setProperty("--accent", accents[a.accent]);
+  root.style.setProperty(
+    "--accent-ink",
+    a.accent === "mono" ? "var(--surface)" : "#09090b",
+  );
+}
