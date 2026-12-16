@@ -19,7 +19,7 @@ try {
   await p.goto(server.resolvedUrls.local[0]);
   const button = (name) => p.getByRole("button", { name, exact: true });
   const click = async (name) => {
-    if (["Docs", "Layouts", "Settings"].includes(name)) {
+    if (["Docs", "Example", "Settings"].includes(name)) {
       await p.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
       await p.waitForFunction(() => window.scrollY === 0);
     }
@@ -38,7 +38,7 @@ try {
   }
   const pill = "nav[data-sticky] .forma-indicator";
 
-  await click("Layouts");
+  await click("Example");
   assert.equal(await animation(pill), "forma-slide");
   assert.equal(await animation("main > .forma-page"), "forma-page");
   assert.ok(
@@ -221,7 +221,7 @@ try {
     await p.waitForSelector("dialog", { state: "detached" });
   }
   await p.emulateMedia({ reducedMotion: "no-preference" });
-  await click("Layouts");
+  await click("Example");
 
   for (const name of ["Summit League", "Grove League", "Harbor League"]) {
     await pick("League", name);
@@ -267,7 +267,7 @@ try {
   await click("Open Folio");
   assert.match(await body.innerText(), /Match notes/);
   await p.reload();
-  await click("Layouts");
+  await click("Example");
   await click("Workspace");
   assert.match(await body.innerText(), /Match notes/);
   assert.equal(
@@ -313,7 +313,7 @@ try {
     }
 
     await done();
-    await click("Layouts");
+    await click("Example");
     for (const layout of ["Workspace", "Directory", "Dashboard"]) {
       await click(layout);
       assert.equal(
@@ -324,7 +324,7 @@ try {
     }
     await click("Docs");
   }
-  await click("Layouts");
+  await click("Example");
   for (const [layout, component] of [
     ["Workspace", "Selection controls"],
     ["Directory", "Notice"],

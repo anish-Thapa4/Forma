@@ -302,7 +302,7 @@ function Studio() {
   useEffect(() => {
     function route() {
       setActive(location.hash.slice(1));
-      select(location.hash === "#layouts" ? "Layouts" : "Docs");
+      select(location.hash === "#layouts" ? "Example" : "Docs");
     }
     function keys(event) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -440,6 +440,8 @@ function Studio() {
         value={tab}
         onChange={(v) => {
           select(v);
+          if (v === "Example") location.hash = "layouts";
+          else if (location.hash === "#layouts") location.hash = "";
         }}
         icons={[BookOpen, PanelsTopLeft].map(icon)}
       />
