@@ -1,0 +1,116 @@
+.forma-masthead {
+  margin: 0 auto 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.forma-tools,
+.forma-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: var(--pill);
+}
+.forma-tools .btn.icon {
+  min-height: 36px;
+  width: 36px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+}
+.forma-tools .btn.icon:hover {
+  background: var(--bg);
+  color: var(--ink);
+}
+.forma-nav {
+  max-width: 490px;
+  margin-inline: auto;
+  padding: 7px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(24px);
+}
+.forma-nav[data-sticky] {
+  position: sticky;
+  top: 10px;
+  z-index: 5;
+  height: 56px;
+  width: min(490px, 100% - 26px);
+}
+.forma-nav .btn {
+  @apply font-display font-bold;
+  font-size: 14px;
+  padding: 0 6px;
+  white-space: nowrap;
+  min-height: 40px;
+  border: 0;
+}
+.forma-nav .btn:not([aria-current]) {
+  color: var(--muted);
+  background: transparent;
+}
+.forma-nav .btn:not([aria-current]):hover {
+  color: var(--ink);
+}
+.forma-nav.forma-compact {
+  width: fit-content;
+  padding: 5px 13px;
+}
+.forma-masthead:has(+ .forma-compact) {
+  visibility: hidden;
+}
+.current-page {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  height: 40px;
+}
+.current-page span {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--active);
+  color: var(--on-active);
+  border-radius: var(--pill);
+}
+[data-design="Frosted"] :is(.forma-nav, .forma-tools) {
+  background: color-mix(in srgb, var(--surface) 63%, transparent);
+  backdrop-filter: blur(22px) saturate(145%);
+  border-color: #ffffff55;
+}
+@media (min-width: 800px) {
+  .forma-masthead {
+    height: 56px;
+    margin-bottom: -56px;
+  }
+  .forma-masthead + .forma-nav:not(.forma-compact) {
+    width: min(60vw - 29px, 490px);
+  }
+}
+@media (max-width: 950px) {
+  .forma-nav[data-sticky] .btn svg {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  .forma-nav .btn {
+    font-size: 13px;
+  }
+  .forma-nav[data-sticky] .btn:first-child {
+    flex-grow: 1.2;
+  }
+}
+@media (max-width: 365px) {
+  .forma-nav {
+    gap: 1px;
+  }
+  .forma-nav .btn {
+    font-size: 12px;
+    padding: 0 4px;
+  }
+}

@@ -1,0 +1,21 @@
+dialog {
+  margin: auto;
+  color: var(--ink);
+  width: min(384px, 100vw - 32px);
+  max-height: calc(100dvh - 32px);
+}
+@media (width < 800px) {
+  dialog.forma-dialog {
+    margin: auto auto 0;
+    width: min(100%, 480px);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+.forma-dialog[data-closing="true"] {
+  pointer-events: none;
+}
+dialog::backdrop {
+  background: #1116;
+}

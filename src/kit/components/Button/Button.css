@@ -1,0 +1,39 @@
+.btn,
+.segments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: var(--pill);
+  font-weight: 600;
+  padding: 0 16px;
+  min-height: 38px;
+}
+.btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.btn.primary {
+  background: var(--active);
+  color: var(--on-active);
+  border-color: transparent;
+}
+.btn.icon {
+  width: 38px;
+  padding: 0;
+}
+
+.btn.forma-press:not(.primary, .forma-tools button):is(
+    :hover:enabled,
+    [aria-pressed="true"]
+  ) {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  filter: none;
+}
+@media (pointer: coarse) {
+  button.btn:not(.forma-nav button, .forma-tools button) {
+    min-height: 44px;
+  }
+}

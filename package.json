@@ -2,7 +2,7 @@
   "name": "forma",
   "version": "0.1.0",
   "scripts": {
-    "test": "npm run build && node test.mjs",
+    "test": "npm run build && node tests/browser.mjs",
     "dev": "vite",
     "build": "vite build && vite build --mode browser",
     "start": "vite",

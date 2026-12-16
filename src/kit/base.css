@@ -1,0 +1,290 @@
+/* Theme tokens */
+@theme inline {
+  --font-sans: var(--body-face, "Instrument Sans Variable");
+  --font-display: var(--heading-face, "Bricolage Grotesque Variable");
+  --color-surface: var(--surface);
+  --color-canvas: var(--bg);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --shadow-panel: var(--shadow);
+}
+:root {
+  --bg: #f4f4f5;
+  --surface: #fff;
+  --ink: #18181b;
+  --muted: #52525b;
+  --line: #e4e4e7;
+  --active: #27272a;
+  --on-active: white;
+  --soft: #ededee;
+  --shadow: 0 1px 2px #00000006, 0 9px 22px #0000000c;
+}
+:root[data-effective-mode="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #18181b;
+  --ink: #fafafa;
+  --muted: #a1a1aa;
+  --line: #303034;
+  --active: #e4e4e7;
+  --on-active: #18181b;
+  --soft: #27272a;
+}
+[data-design="Frosted"] body {
+  background:
+    radial-gradient(ellipse at 10% 5%, #86b5ff4d, transparent 58%),
+    radial-gradient(ellipse at 90% 65%, #b59aff47, transparent 65%), var(--bg);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+[data-design="Brutalism"] {
+  --line: var(--ink);
+  --shadow: 3px 3px 0 var(--ink);
+}
+:root[data-design="Terrace"] {
+  --bg: #edf3ed;
+  --surface: #fffef6;
+  --ink: #123d30;
+  --muted: #48675e;
+  --line: #cfdfd4;
+  --active: #10583f;
+  --on-active: #fffced;
+  --soft: #e0eddf;
+}
+:root[data-design="Terrace"][data-effective-mode="dark"] {
+  --bg: #0b1c17;
+  --surface: #132c24;
+  --ink: #fffbe8;
+  --muted: #afc9bb;
+  --line: #315343;
+  --active: #b7e9c5;
+  --on-active: #0c3524;
+  --soft: #224135;
+}
+[data-design="Terrace"] body {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 7vw,
+    #56897309 7vw 14vw
+  );
+}
+:root[data-design="Gazette"] {
+  --bg: #f0eadc;
+  --surface: #fcf8ee;
+  --ink: #30241b;
+  --muted: #675747;
+  --line: #d5c8b3;
+  --active: #95351e;
+  --on-active: #fffaf0;
+  --soft: #e9dfcd;
+  --shadow: none;
+}
+:root[data-design="Gazette"][data-effective-mode="dark"] {
+  --bg: #201c19;
+  --surface: #2c2621;
+  --ink: #fcf3e4;
+  --muted: #d2c1ac;
+  --line: #594b3e;
+  --active: #ffae8f;
+  --on-active: #2a1712;
+  --soft: #40342c;
+  --shadow: none;
+}
+:root {
+  --panel: 24px;
+  --radius: 16px;
+  --control: 12px;
+  --field: 8px;
+  --pill: 999px;
+  --accent: #c4b5fd;
+  --accent-ink: #09090b;
+  --heading-face: "Bricolage Grotesque Variable";
+  --body-face: "Instrument Sans Variable";
+  --tint: color-mix(in srgb, var(--accent) 35%, var(--surface));
+  --edge: color-mix(in srgb, var(--ink) 52%, var(--surface));
+}
+:root[data-design="Brutalism"] {
+  --panel: 0px;
+  --radius: 0px;
+  --field: 0px;
+  --control: 0px;
+  --pill: 0px;
+}
+:root[data-design="Gazette"] {
+  --panel: 6px;
+  --radius: 4px;
+  --pill: 4px;
+}
+body {
+  @apply font-sans text-ink bg-canvas antialiased;
+  font-size: 14px;
+  line-height: 1.4;
+}
+h1,
+h2,
+h3,
+.brand {
+  @apply font-display font-bold;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 24px;
+  line-height: 32px;
+}
+h2 {
+  font-size: 20px;
+  line-height: 26px;
+}
+h3 {
+  font-size: 16px;
+  line-height: 22px;
+}
+small,
+p {
+  color: var(--muted);
+}
+small {
+  font-size: 13px;
+}
+button,
+select {
+  cursor: pointer;
+}
+
+button:hover:enabled:not(.switch, .forma-nav button, .forma-tools button) {
+  filter: brightness(0.92);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--active);
+  color: var(--on-active);
+}
+.panel,
+.card,
+dialog {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--panel);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.card {
+  padding: 16px;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+[data-design="Frosted"] .panel {
+  background: color-mix(in srgb, var(--surface) 63%, transparent);
+  backdrop-filter: blur(22px) saturate(145%);
+  border-color: #ffffff55;
+}
+.field {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--field);
+  padding: 8px 12px;
+  width: 100%;
+  min-height: 40px;
+}
+
+/* NotesOnGo text field. */
+input.field,
+textarea.field {
+  caret-color: var(--accent);
+  border-color: var(--accent);
+  background: var(--bg);
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+:is(input, textarea).field:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+:is(input, textarea).field:focus-visible {
+  outline-color: color-mix(in srgb, var(--accent) 40%, var(--ink));
+}
+@media (pointer: coarse) {
+  .field {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  dialog::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+[data-still="true"] *,
+[data-still="true"] *::before,
+[data-still="true"] *::after,
+[data-still="true"] dialog::backdrop {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Native form behavior with the theme's accent and a contrasting mark. */
+.forma-choice {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  border: 1.5px solid var(--edge);
+  background: var(--surface);
+  color: var(--accent-ink);
+  border-radius: min(6px, var(--field));
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.forma-choice:not(:disabled):hover {
+  box-shadow: 0 0 0 4px var(--tint);
+}
+.forma-choice:checked {
+  color: white;
+  background: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--ink));
+}
+.forma-choice::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  scale: 0;
+  transition: scale 180ms var(--forma-spring);
+}
+.forma-choice:checked::before {
+  scale: 1;
+}
+.forma-choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+label:has(.forma-choice) {
+  cursor: pointer;
+}
+@media (forced-colors: active) {
+  .forma-choice {
+    appearance: auto;
+  }
+  .forma-choice::before {
+    display: none;
+  }
+}

@@ -1,0 +1,20 @@
+.forma-accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  padding: 14px 0;
+  list-style: none;
+  font-weight: 600;
+}
+.forma-accordion details + details {
+  border-top: 1px solid var(--line);
+}
+.forma-accordion details > div {
+  padding-bottom: 16px;
+  color: var(--muted);
+}
+.forma-accordion details[open] svg {
+  transform: rotate(180deg);
+}

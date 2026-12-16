@@ -8,7 +8,7 @@ export default ({ mode }) => ({
       outDir: "dist/kit",
       cssCodeSplit: false,
       rolldownOptions: {
-        input: "browser.js",
+        input: "src/kit/browser.js",
         preserveEntrySignatures: "strict",
         output: {
           entryFileNames: "forma.js",
