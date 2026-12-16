@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ChevronDown,
   Monitor,
   Sun,
   Moon,
@@ -11,7 +10,6 @@ import {
   Download,
   Upload,
   RotateCcw,
-  CircleHelp,
   Settings,
   BookOpen,
   PanelsTopLeft,
@@ -397,17 +395,10 @@ function Studio() {
           aria-label="About Forma Studio"
           onClick={() => open("About Forma Studio")}
         >
-          <img src="/forma-mark.svg" height="32" alt="Forma"/>
+          <img src="./forma-mark.svg" height="32" alt="Logo"/>
           Forma
         </Action>
         <div className="forma-tools" role="group" aria-label="Tools">
-          <Button
-            variant="icon"
-            aria-label="Help"
-            onClick={() => open("Forma Studio")}
-          >
-            {icon(CircleHelp)}
-          </Button>
           <Button
             variant="icon"
             aria-label="Settings"
