@@ -1,0 +1,8 @@
+.forma-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.forma-icon-filled [fill="none"] {
+  fill: currentColor;
+}

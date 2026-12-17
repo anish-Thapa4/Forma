@@ -1,10 +1,6 @@
 import "./forma.css";
 import { apply, defaults } from "./appearance.js";
 apply(defaults);
-export * from "./appearance.js";
-export * from "./ui.jsx";
-export { Dropdown } from "./dropdown.jsx";
-export { Action } from "./action.jsx";
-export * from "./motion.js";
+export * from "./package.js";
 export { default as React, createElement as h } from "react";
 export { createRoot } from "react-dom/client";

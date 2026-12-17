@@ -1,0 +1,20 @@
+.forma-breadcrumbs ol,
+.forma-breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.forma-breadcrumbs ol {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.forma-breadcrumbs [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.forma-breadcrumbs :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

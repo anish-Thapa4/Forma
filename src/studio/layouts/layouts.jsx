@@ -1,24 +1,25 @@
-import { Badge, Notice } from "../../kit/ui.jsx";
-import React, { useState } from "react";
+import { previewSession, directoryStore, noteStore } from "../storage.js";
 import {
-  ArrowUpRight,
-  Layers,
-  ChevronDown,
-  Clock3,
-  Trophy,
-  LayoutGrid,
-  NotebookPen,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Search,
-  Star,
-} from "lucide-react";
-import { Segments, Button } from "../../kit/ui.jsx";
+  Icon,
+  Badge,
+  Notice,
+  Button,
+  Segments,
+  Footer,
+  EmptyState,
+  SearchField,
+  Loading,
+  Skeleton,
+} from "../../kit/ui.jsx";
+import React, { useState } from "react";
+import { revealOnEntry } from "../../kit/motion.js";
 import { Action } from "../../kit/action.jsx";
 import { Arena } from "./arena.jsx";
 import { PreviewHeader } from "./preview.jsx";
-import { Folio, readNotes } from "./folio.jsx";
+import { readNotes } from "./notes.js";
 import "./layouts.css";
+
+const Folio = React.lazy(() => import("./folio.jsx"));
 
 const apps = [
   {
@@ -26,44 +27,41 @@ const apps = [
     name: "Arena",
     category: "Sports",
     description: "Follow your club and compare standings across three leagues.",
-    icon: <Trophy size={26} />,
+    icon: <Icon name="lucide:trophy" size={26} />,
   },
   {
     id: "Workspace",
     name: "Folio",
     category: "Writing",
     description: "Write rich-text notes and keep them in a searchable library.",
-    icon: <NotebookPen size={27} />,
+    icon: <Icon name="lucide:notebook-pen" size={27} />,
   },
 ];
-function readList(key) {
-  try {
-    const items = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(items))
-      return [
-        ...new Set(
-          items.map((n) =>
-            n === "Ludos" ? "Arena" : n === "NotesOnGo" ? "Folio" : n,
-          ),
-        ),
-      ].filter((name) => apps.some((app) => app.name === name));
-  } catch {}
-  return [];
+function readList(field) {
+  const items = (field === "favorites" ? previewSession : directoryStore).read(
+    field,
+  );
+  return Array.isArray(items)
+    ? [...new Set(items)].filter((name) =>
+        apps.some((app) => app.name === name),
+      )
+    : [];
 }
-function DriveOnGo({ launch, recents, toast }) {
+function DriveOnGo({ launch, recents, updateRecents, toast }) {
+  const [cleared, setCleared] = useState(null);
   const [query, search] = useState(""),
     [tab, setTab] = useState("All apps"),
-    [stars, setStars] = useState(() => readList("forma:drive:favorites"));
+    [stars, setStars] = useState(() => readList("favorites"));
+  React.useEffect(
+    () => previewSession.subscribe(() => setStars(readList("favorites"))),
+    [],
+  );
   function favorite(name) {
     const next = stars.includes(name)
       ? stars.filter((n) => n !== name)
       : [...stars, name];
     setStars(next);
-    try {
-      localStorage.setItem("forma:drive:favorites", JSON.stringify(next));
-    } catch {
-      toast("Storage unavailable");
-    }
+    if (!previewSession.save("favorites", next)) toast("Storage unavailable");
   }
   const filtered = apps.filter(
     (app) =>
@@ -74,8 +72,11 @@ function DriveOnGo({ launch, recents, toast }) {
         .includes(query.trim().toLowerCase()),
   );
   return (
-    <div className="drive forma-page">
-      <PreviewHeader name="DriveOnGo" icon={<LayoutGrid size={21} />}>
+    <div className="drive app-directory forma-page">
+      <PreviewHeader
+        name="DriveOnGo"
+        icon={<Icon name="lucide:layout-grid" size={21} />}
+      >
         <Segments
           label="App filter"
           values={["All apps", "Favorites"]}
@@ -83,22 +84,17 @@ function DriveOnGo({ launch, recents, toast }) {
           onChange={setTab}
         />
       </PreviewHeader>
-      <div className="drive-search search">
-        <Search size={17} />
-        <input
-          type="search"
-          className="field"
-          aria-label="Search apps"
-          placeholder="Search apps by name or category"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-      </div>
+      <SearchField
+        className="drive-search"
+        label="Search apps"
+        value={query}
+        onChange={search}
+      />
       <div className="directory">
         {filtered.map((app) => {
           const pinned = stars.includes(app.name);
           return (
-            <section className="card app-card" key={app.id}>
+            <section className="card app-card" key={app.id} ref={revealOnEntry}>
               <div className="row between">
                 <span className="app-icon">{app.icon}</span>
                 <Button
@@ -112,7 +108,12 @@ function DriveOnGo({ launch, recents, toast }) {
                   }
                   onClick={() => favorite(app.name)}
                 >
-                  <Star size={17} fill={pinned ? "currentColor" : "none"} />
+                  <Icon
+                    name="lucide:star"
+                    size={17}
+                    filled={pinned}
+                    className={pinned ? "forma-confirm" : ""}
+                  />
                 </Button>
               </div>
               <h2>{app.name}</h2>
@@ -125,7 +126,7 @@ function DriveOnGo({ launch, recents, toast }) {
                   tooltip={"Open " + app.name + " in Forma"}
                   onClick={() => launch(app.id)}
                 >
-                  Open <ArrowUpRight size={15} />
+                  Open <Icon name="lucide:arrow-up-right" size={15} />
                 </Button>
               </div>
             </section>
@@ -133,26 +134,37 @@ function DriveOnGo({ launch, recents, toast }) {
         })}
       </div>
       {!filtered.length && (
-        <Notice title={query ? "No matching apps" : "No favorites yet"}>
-          <p>
-            {query
-              ? "Try an app name or category."
-              : "Star an app to keep it here."}
-          </p>
-          <Button
-            onClick={() => {
-              search("");
-              setTab("All apps");
-            }}
-          >
-            Show all apps
-          </Button>
-        </Notice>
+        <EmptyState
+          title={query ? "No matching apps" : "No favorites yet"}
+          icon={
+            query ? (
+              <Icon name="lucide:search" size={22} />
+            ) : (
+              <Icon name="lucide:star" size={22} />
+            )
+          }
+          action={
+            <Button
+              onClick={() => {
+                search("");
+                setTab("All apps");
+              }}
+            >
+              Show all apps
+            </Button>
+          }
+        >
+          {query
+            ? tab === "Favorites"
+              ? "Try another search or look in all apps."
+              : "Search by app name or category."
+            : "Star an app to keep it here."}
+        </EmptyState>
       )}
       {!query && tab === "All apps" && recents.length > 0 && (
-        <section className="recents">
+        <section className="recents forma-fade">
           <h3 className="row">
-            <Clock3 size={16} />
+            <Icon name="lucide:clock" size={16} />
             Recently opened
           </h3>
           {recents.map((name) => {
@@ -166,44 +178,92 @@ function DriveOnGo({ launch, recents, toast }) {
               >
                 <span className="app-icon">{app.icon}</span>
                 {name}
-                <ArrowUpRight size={16} />
+                <Icon name="lucide:arrow-up-right" size={16} />
               </Action>
             );
           })}
         </section>
       )}
+      {cleared && (
+        <Notice title="Recent apps cleared" onDismiss={() => setCleared(null)}>
+          <Button
+            onClick={() => {
+              updateRecents(cleared);
+              setCleared(null);
+            }}
+          >
+            Undo
+          </Button>
+        </Notice>
+      )}
+      <Footer>
+        <span aria-live="polite">
+          {filtered.length} of {apps.length} apps · {stars.length}{" "}
+          {stars.length === 1 ? "favorite" : "favorites"}
+        </span>
+        {!query && tab === "All apps" && recents.length > 0 && (
+          <Action
+            tooltip="Clear recent apps on this device"
+            onClick={() => {
+              setCleared(recents);
+              updateRecents([]);
+            }}
+          >
+            Clear recents
+          </Action>
+        )}
+      </Footer>
     </div>
   );
 }
-const shared = ["Buttons", "Text input", "Badge"];
+const shared = [
+  "Icons",
+  "Search",
+  "Buttons",
+  "Empty state",
+  "Feedback",
+  "Local storage",
+];
+const motion = ["Entrances", "Interactions", "Action feedback"];
 const inventories = {
   Dashboard: [
     "Arena",
     ...shared,
+    "Badge",
     "Card",
-    "Segmented control",
+    "Navigation",
     "Dropdowns",
     "Progress",
     "Pagination",
     "Accordion",
+    ...motion,
+    "Transitions",
+    "Staggered reveal",
   ],
   Workspace: [
     "Folio",
-    "Buttons",
+    ...shared,
     "Text input",
+    "Breadcrumbs",
+    "Loading",
+    "Skeleton",
     "Selection controls",
     "Dropdowns",
-    "Feedback",
     "Progress",
     "Notice",
+    ...motion,
+    "Transitions",
   ],
   Directory: [
     "DriveOnGo",
     ...shared,
+    "Badge",
+    "Footer",
     "Card",
     "Segmented control",
     "Notice",
-    "Feedback",
+    ...motion,
+    "Staggered reveal",
   ],
 };
 export function Layouts({ picker, toast, draft, lastLayout }) {
@@ -217,35 +277,40 @@ export function Layouts({ picker, toast, draft, lastLayout }) {
   React.useLayoutEffect(() => {
     draft.current = dirty ? { notes, selected } : null;
   }, [notes, selected, dirty, draft]);
-  const [recents, setRecents] = useState(() => readList("forma:drive:recent"));
+  const [recents, setRecents] = useState(() => readList("recents"));
+  React.useEffect(
+    () => directoryStore.subscribe(() => setRecents(readList("recents"))),
+    [],
+  );
   function save(next, force = false) {
     setNotes(next);
     if (auto || force) {
-      try {
-        localStorage.setItem("forma:matchbook:v1", JSON.stringify(next));
+      if (noteStore.save("notes", next)) {
         setDirty(false);
         return true;
-      } catch {
-        toast("Storage unavailable");
       }
+      toast("Notes kept in this tab only");
     }
     setDirty(true);
     return false;
+  }
+  function updateRecents(next) {
+    setRecents(next);
+    if (!directoryStore.save("recents", next)) toast("Storage unavailable");
   }
   function launch(next) {
     const app = apps.find((a) => a.id === next);
     if (app) {
       const recent = [app.name, ...recents.filter((n) => n !== app.name)];
-      setRecents(recent);
-      try {
-        localStorage.setItem("forma:drive:recent", JSON.stringify(recent));
-      } catch {}
+      updateRecents(recent);
     }
     lastLayout.current = next;
     setLayout(next);
   }
   function report(title, summary) {
-    const id = "ludos-" + title + "-" + summary;
+    const suffix = "-" + title + "-" + summary;
+    const id =
+      notes.find((note) => note.id.endsWith(suffix))?.id ?? "arena" + suffix;
     if (!notes.some((n) => n.id === id))
       save([{ id, title, body: summary + "\n\nMatch notes\n" }, ...notes]);
     choose(id);
@@ -258,7 +323,7 @@ export function Layouts({ picker, toast, draft, lastLayout }) {
       tooltip="Open DriveOnGo"
       onClick={() => launch("Directory")}
     >
-      <LayoutGrid size={16} />
+      <Icon name="lucide:layout-grid" size={16} />
     </Button>
   );
   return (
@@ -273,9 +338,9 @@ export function Layouts({ picker, toast, draft, lastLayout }) {
       </div>
       <details className="component-map">
         <summary title="View component documentation">
-          <Layers size={16} />
+          <Icon name="lucide:layers" size={16} />
           Components in {appName} <Badge>{components.length}</Badge>
-          <ChevronDown size={15} />
+          <Icon name="lucide:chevron-down" size={15} />
         </summary>
         <nav aria-label={appName + " components"}>
           {components.map((title) => (
@@ -284,31 +349,40 @@ export function Layouts({ picker, toast, draft, lastLayout }) {
               href={"#" + title.toLowerCase().replaceAll(" ", "-")}
             >
               {title}
-              <ArrowUpRight size={14} />
+              <Icon name="lucide:arrow-up-right" size={14} />
             </a>
           ))}
         </nav>
       </details>
       <div className="layout-preview" key={layout}>
         {layout === "Dashboard" ? (
-          <Arena {...{ picker, report, home }} />
+          <Arena {...{ picker, report, home, toast }} />
         ) : layout === "Workspace" ? (
-          <Folio
-            {...{
-              notes,
-              selected,
-              choose,
-              save,
-              auto,
-              setAuto,
-              dirty,
-              toast,
-              picker,
-              home,
-            }}
-          />
+          <React.Suspense
+            fallback={
+              <div className="drive folio-loading">
+                <Loading label="Opening Folio" />
+                <Skeleton lines={6} />
+              </div>
+            }
+          >
+            <Folio
+              {...{
+                notes,
+                selected,
+                choose,
+                save,
+                auto,
+                setAuto,
+                dirty,
+                toast,
+                picker,
+                home,
+              }}
+            />
+          </React.Suspense>
         ) : (
-          <DriveOnGo {...{ launch, recents, toast }} />
+          <DriveOnGo {...{ launch, recents, updateRecents, toast }} />
         )}
       </div>
     </div>

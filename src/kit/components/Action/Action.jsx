@@ -3,7 +3,7 @@
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-// As in NotesOnGo, portal into the nearest modal (or body) to escape clipped panels.
+// Portal into the nearest modal (or body) to escape clipped panels.
 function Tooltip({ target, id, text, hide, side }) {
   const tip = useRef(null);
   useLayoutEffect(() => {

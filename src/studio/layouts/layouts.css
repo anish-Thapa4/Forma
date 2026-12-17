@@ -49,7 +49,6 @@
 .layout-preview .segments button {
   padding-inline: 8px;
 }
-.ludos,
 .drive {
   padding: 20px;
 }
@@ -108,10 +107,6 @@
   border-radius: var(--pill);
   background: var(--surface);
   border-color: var(--line);
-}
-.ludos > .segments {
-  max-width: 410px;
-  margin-bottom: 14px;
 }
 .zone-list {
   display: flex;
@@ -275,7 +270,7 @@
 .league-stats meter::-webkit-meter-optimum-value {
   background: var(--accent);
 }
-/* NotesOnGo */
+/* Folio */
 .notes-preview {
   display: flex;
   min-height: 540px;
@@ -361,7 +356,7 @@
 .paper [data-slate-editor] {
   position: absolute !important;
   inset: 0;
-  padding: 24px 20px 68px;
+  padding: 24px 20px;
   background: var(--surface);
   border-radius: var(--field);
   border: 1px solid var(--line);
@@ -394,16 +389,6 @@
   display: list-item;
   list-style: disc;
   margin-left: 22px;
-}
-.paper .words {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  padding: 6px 10px;
-  border-radius: var(--control);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  pointer-events: none;
 }
 .library {
   width: 230px;
@@ -462,15 +447,6 @@
 }
 .drive-search {
   margin: 24px 0;
-}
-.drive-search .field {
-  height: 46px;
-  background: var(--surface);
-  padding-left: 42px;
-}
-.drive-search svg {
-  left: 15px;
-  top: 14px;
 }
 .drive .directory {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -572,7 +548,6 @@
     grid-template-columns: 1fr;
   }
   .drive,
-  .ludos,
   .notes-preview article {
     padding: 12px;
   }
@@ -599,13 +574,9 @@
     font-size: 12px;
     padding: 0 3px;
   }
-  .ludos > .segments button,
   .layout-bar .segments button {
     padding-inline: 4px;
     font-size: 12px;
-  }
-  .ludos .league-columns {
-    padding-inline: 5px;
   }
   .club-name {
     font-size: 14px;
@@ -616,7 +587,7 @@
     height: 21px;
   }
   .paper [data-slate-editor] {
-    padding: 16px 12px 60px;
+    padding: 16px 12px;
   }
   .note-actions > div.row {
     flex-wrap: wrap;
@@ -652,7 +623,7 @@
   flex: 1;
 }
 .arena-filter {
-  @apply flex items-center justify-between w-full;
+  display: grid;
   grid-template-columns: 1fr 1.5fr;
   gap: 12px;
   margin: 24px 0 10px;
@@ -660,14 +631,10 @@
 .arena-filter .forma-dropdown > span {
   display: none;
 }
-.arena-filter .picker-trigger {
+.arena-filter .forma-dropdown .picker-trigger.field,
+.arena-filter .forma-search {
   margin: 0;
-  height: 100%;
-}
-.arena-filter input.field {
-  background: var(--surface);
-  border-color: var(--line);
-  height: 100%;
+  height: 48px;
 }
 .arena .ranking,
 .arena .directory,
@@ -701,6 +668,10 @@
   grid-template-columns: 30px 1fr 22px;
   font-size: 13px;
 }
+.arena .ranking {
+  --forma-distance: 12px;
+  --forma-duration: 220ms;
+}
 .arena .directory {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -713,6 +684,8 @@
   gap: 16px;
 }
 .notes-preview .library {
+  --forma-distance: 12px;
+  --forma-duration: 210ms;
   margin-right: 16px;
   border-radius: var(--radius);
 }
@@ -765,14 +738,8 @@
   .arena-filter {
     grid-template-columns: 1fr;
   }
-  .arena .segments button {
-    padding-inline: 4px;
-  }
 }
 @container (max-width:430px) {
-  .arena .segments button {
-    font-size: 12px;
-  }
   .arena .preview-head > div {
     gap: 4px;
   }
@@ -862,4 +829,93 @@
 .component-map a:focus-visible {
   background: var(--tint);
   border-color: var(--accent);
+}
+.arena .preview-head .forma-nav {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  box-shadow: none;
+}
+.arena .preview-head .forma-nav .btn {
+  min-height: 36px;
+  padding-inline: 12px;
+}
+@container (max-width: 430px) {
+  .arena .preview-head .forma-nav .btn {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+  .arena .preview-head .forma-nav {
+    gap: 1px;
+  }
+}
+.folio-loading .forma-skeleton {
+  margin: 40px auto;
+  max-width: 800px;
+  gap: 1.25rem;
+}
+.notes-preview .preview-head > div {
+  flex: 1 1 240px;
+  min-width: 0;
+  justify-content: space-between;
+}
+.notes-preview .forma-breadcrumbs {
+  min-width: 0;
+  flex: 1;
+}
+.notes-preview .forma-breadcrumbs ol {
+  flex-wrap: nowrap;
+}
+.notes-preview .forma-breadcrumbs li:first-child {
+  flex: none;
+}
+.notes-preview .forma-breadcrumbs li[aria-current] {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-preview .forma-breadcrumbs button {
+  font-weight: 600;
+  padding-block: 8px;
+}
+.note-links .forma-empty {
+  padding: 14px 0;
+}
+.note-links .forma-empty h3 {
+  font-size: 14px;
+}
+.note-links .forma-empty button {
+  justify-content: center;
+}
+.app-directory {
+  display: flex;
+  flex-direction: column;
+}
+.app-directory .forma-footer {
+  margin-top: auto;
+  padding: 16px 0 0;
+}
+.app-directory .forma-footer > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.app-directory .forma-footer button {
+  font-weight: 600;
+  color: var(--ink);
+}
+.app-directory .forma-footer button:hover {
+  text-decoration: underline;
+}
+.app-directory
+  > :is(.recents, .directory, .forma-notice, .forma-empty):has(
+    + .forma-footer
+  ) {
+  margin-bottom: 24px;
+}
+.app-directory .forma-notice .btn {
+  margin-top: 6px;
 }

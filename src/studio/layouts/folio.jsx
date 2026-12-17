@@ -1,28 +1,19 @@
-import { Progress, Notice } from "../../kit/ui.jsx";
-import React, { useRef, useState } from "react";
 import {
-  Bold,
-  Italic,
-  Underline,
-  Undo2,
-  Redo2,
-  PanelLeft,
-  Save,
-  Download,
-  Upload,
-  Copy,
-  FileText,
-  Plus,
-  Search,
-  List,
-  NotebookPen,
-} from "lucide-react";
+  Icon,
+  Progress,
+  Notice,
+  Toggle,
+  Breadcrumbs,
+  EmptyState,
+  SearchField,
+  Button,
+} from "../../kit/ui.jsx";
+import React, { useRef, useState } from "react";
 import { Slate, Editable, withReact, ReactEditor, useSlate } from "slate-react";
 import { createEditor, Editor, Element, Node, Transforms } from "slate";
 import { withHistory } from "slate-history";
 import { PreviewHeader } from "./preview.jsx";
 import { Action } from "../../kit/action.jsx";
-import { Toggle } from "../../kit/ui.jsx";
 import { Dropdown } from "../../kit/dropdown.jsx";
 
 function blocks(text) {
@@ -30,63 +21,7 @@ function blocks(text) {
     .split("\n")
     .map((line) => ({ type: "Paragraph", children: [{ text: line }] }));
 }
-const starter = [
-  {
-    id: "design",
-    title: "Forma design review",
-    body: "",
-    content: [
-      { type: "Heading 1", children: [{ text: "One foundation, three apps" }] },
-      {
-        type: "Paragraph",
-        children: [
-          { text: "Keep the same " },
-          { text: "type, color and motion", bold: true },
-          { text: " across the suite. Give each app the space it needs." },
-        ],
-      },
-      { type: "Heading 2", children: [{ text: "Review checklist" }] },
-      ...[
-        "Check the league table at phone width.",
-        "Test writing with the sidebar closed.",
-        "Pin the two most-used apps in DriveOnGo.",
-      ].map((text) => ({ type: "Bullet", children: [{ text }] })),
-      {
-        type: "Paragraph",
-        children: [{ text: "Next review · Friday at 10 AM", italic: true }],
-      },
-    ],
-  },
-  {
-    id: "weekly",
-    title: "Weekly plan",
-    body: "Monday\nReview the new navigation and test keyboard shortcuts.\n\nWednesday\nCompare light and dark themes.\n\nFriday\nShare feedback with the team.",
-  },
-  {
-    id: "ideas",
-    title: "Reading list",
-    body: "The Design of Everyday Things\nDon Norman\n\nThinking with Type\nEllen Lupton",
-  },
-];
-starter[0].body = starter[0].content.map(Node.string).join("\n");
-export function readNotes() {
-  try {
-    const notes = JSON.parse(localStorage.getItem("forma:matchbook:v1"));
-    if (
-      Array.isArray(notes) &&
-      notes.length &&
-      notes.every(
-        (n) =>
-          typeof n?.id === "string" &&
-          typeof n.title === "string" &&
-          typeof n.body === "string",
-      )
-    )
-      return notes;
-  } catch {}
-  return starter;
-}
-function Tool({ label, icon: Icon, action, pressed }) {
+function Tool({ label, icon, action, pressed }) {
   return (
     <Action
       className="note-tool"
@@ -94,7 +29,7 @@ function Tool({ label, icon: Icon, action, pressed }) {
       aria-pressed={pressed}
       onClick={action}
     >
-      <Icon size={17} />
+      <Icon name={icon} size={17} />
     </Action>
   );
 }
@@ -141,14 +76,14 @@ function Toolbar({ picker, note, edit }) {
       }}
     >
       {[
-        [Bold, "Bold"],
-        [Italic, "Italic"],
-        [Underline, "Underline"],
-      ].map(([Icon, name]) => (
+        ["lucide:letter-b", "Bold"],
+        ["lucide:italic", "Italic"],
+        ["lucide:underline", "Underline"],
+      ].map(([icon, name]) => (
         <Tool
           key={name}
           label={name}
-          icon={Icon}
+          icon={icon}
           action={() => mark(editor, name.toLowerCase())}
           pressed={!!Editor.marks(editor)?.[name.toLowerCase()]}
         />
@@ -169,12 +104,12 @@ function Toolbar({ picker, note, edit }) {
       />
       <Tool
         label="Bulleted list"
-        icon={List}
+        icon="lucide:list"
         pressed={node?.type === "Bullet"}
         action={() => block(node?.type === "Bullet" ? "Paragraph" : "Bullet")}
       />
-      <Tool label="Undo" icon={Undo2} action={() => editor.undo()} />
-      <Tool label="Redo" icon={Redo2} action={() => editor.redo()} />
+      <Tool label="Undo" icon="lucide:undo-2" action={() => editor.undo()} />
+      <Tool label="Redo" icon="lucide:redo-2" action={() => editor.redo()} />
     </div>
   );
 }
@@ -189,7 +124,7 @@ function EditorPane({ note, edit, picker }) {
       }
     >
       <Toolbar {...{ picker, note, edit }} />
-      <div className="paper">
+      <div className="paper forma-fade">
         <Editable
           aria-label="Note body"
           placeholder="Start typing…"
@@ -229,15 +164,12 @@ function EditorPane({ note, edit, picker }) {
             }
           }}
         />
-        <small className="words">
-          {note.body.match(/\S+/g)?.length || 0} words
-        </small>
       </div>
     </Slate>
   );
 }
 
-export function Folio({
+export default function Folio({
   notes,
   selected,
   choose,
@@ -252,6 +184,7 @@ export function Folio({
   const [sidebar, toggle] = useState(false),
     [query, filter] = useState("");
   const file = useRef(null);
+  const searchInput = useRef(null);
   const note = notes.find((n) => n.id === selected) || notes[0];
   const words = note.body.match(/\S+/g)?.length || 0;
   const goal = note.goal ?? 100;
@@ -274,38 +207,44 @@ export function Folio({
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   const list = notes.filter((n) =>
-    (n.title + " " + n.body).toLowerCase().includes(query.toLowerCase()),
+    (n.title + " " + n.body).toLowerCase().includes(query.trim().toLowerCase()),
   );
   return (
     <div
       className="drive notes-preview forma-page"
       data-open={sidebar}
       onKeyDown={(e) => {
-        if (e.key === "Escape") toggle(false);
+        if (e.key === "Escape" && !e.defaultPrevented) toggle(false);
       }}
     >
       {sidebar && (
-        <section className="library" aria-label="Notes library">
+        <section className="library forma-back" aria-label="Notes library">
           <div className="row between">
             <h3>Folio</h3>
             <Tool
               label="Close sidebar"
-              icon={PanelLeft}
+              icon="lucide:panel-left"
               action={() => toggle(false)}
             />
           </div>
-          <div className="search">
-            <Search size={15} />
-            <input
-              className="field"
-              type="search"
-              placeholder="Search notes"
-              aria-label="Search notes"
-              value={query}
-              onChange={(e) => filter(e.target.value)}
-            />
-          </div>
-          <b>Your notes</b>
+          <SearchField
+            autoFocus
+            label="Search notes"
+            ref={searchInput}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && query) {
+                event.preventDefault();
+                filter("");
+              }
+            }}
+            value={query}
+            onChange={filter}
+          />
+          <b aria-live="polite">
+            {query.trim()
+              ? list.length + " of " + notes.length + " notes"
+              : "Your notes"}
+          </b>
           <div className="note-links">
             {list.map((n) => (
               <Action
@@ -317,24 +256,45 @@ export function Folio({
                   toggle(false);
                 }}
               >
-                <FileText size={15} />
+                <Icon name="lucide:file-text" size={15} />
                 <span>{n.title || "Untitled note"}</span>
               </Action>
             ))}
-            {!list.length && <small>No matching notes</small>}
+            {!list.length && (
+              <EmptyState
+                title="No matching notes"
+                icon={<Icon name="lucide:search" size={19} />}
+                action={
+                  <Button onClick={() => filter("")}>Clear search</Button>
+                }
+              />
+            )}
           </div>
           <Action className="field new-note" onClick={() => create()}>
-            <Plus size={16} /> New note
+            <Icon name="lucide:plus" size={16} /> New note
           </Action>
         </section>
       )}
       <article>
-        <PreviewHeader name="Folio" icon={<NotebookPen size={21} />}>
-          <Tool
-            label="Toggle sidebar"
-            icon={PanelLeft}
-            action={() => toggle(!sidebar)}
+        <PreviewHeader
+          name="Folio"
+          icon={<Icon name="lucide:notebook-pen" size={21} />}
+        >
+          <Breadcrumbs
+            label="Note location"
+            items={[{ label: "Library", onClick: () => toggle(!sidebar) }]}
+            current={note.title.trim() || "Untitled note"}
           />
+          <Button
+            variant="icon"
+            aria-label="Search notes"
+            onClick={() => {
+              toggle(true);
+              searchInput.current?.focus();
+            }}
+          >
+            <Icon name="lucide:search" size={16} />
+          </Button>
           {home}
         </PreviewHeader>
         <div className="note-actions row between wrap">
@@ -352,15 +312,19 @@ export function Folio({
           </label>
           <Tool
             label="Save"
-            icon={Save}
+            icon="lucide:save"
             action={() => {
               if (save(notes, true)) toast("Note saved");
             }}
           />
-          <Tool label="Export plain text" icon={Upload} action={download} />
+          <Tool
+            label="Export plain text"
+            icon="lucide:download"
+            action={download}
+          />
           <Tool
             label="Import plain text"
-            icon={Download}
+            icon="lucide:upload"
             action={() => file.current.click()}
           />
           <input
@@ -376,7 +340,7 @@ export function Folio({
           />
           <Tool
             label="Copy note"
-            icon={Copy}
+            icon="lucide:copy"
             action={async () => {
               try {
                 await navigator.clipboard.writeText(
@@ -402,15 +366,25 @@ export function Folio({
           onChange={(e) => edit({ title: e.target.value })}
         />
         <EditorPane key={note.id} {...{ note, edit, picker }} />
-        <div className="writing-goal">
-          {goal > 0 && (
+        <div
+          className={
+            "writing-goal" + (goal > 0 && words >= goal ? " forma-confirm" : "")
+          }
+        >
+          {goal > 0 ? (
             <Progress
               label={
-                words >= goal ? "Goal reached" : words + " / " + goal + " words"
+                words >= goal
+                  ? words + " words · Goal reached"
+                  : words + " / " + goal + " words"
               }
               value={words}
               max={goal}
             />
+          ) : (
+            <span>
+              {words} {words === 1 ? "word" : "words"}
+            </span>
           )}
           <label>
             Word goal{" "}

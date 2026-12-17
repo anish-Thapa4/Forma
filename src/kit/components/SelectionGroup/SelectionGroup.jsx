@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronDown } from "lucide-react";
+import { Icon } from "../Icon/Icon.jsx";
 import { Action } from "../Action/Action.jsx";
 import { useIndicator, scrollBehavior } from "../../motion.js";
 
@@ -67,7 +67,7 @@ export function SelectionGroup({
         >
           {icons.length > 0 && <span>{icons[values.indexOf(value)]}</span>}
           {value}
-          <ChevronDown size={14} />
+          <Icon name="lucide:chevron-down" size={14} />
         </Action>
       ) : (
         values.map((v, i) => (
@@ -84,9 +84,7 @@ export function SelectionGroup({
             aria-pressed={navigation ? undefined : v === value}
             onClick={() => choose(v)}
           >
-            {v === value && (
-              <span className="forma-indicator" aria-hidden="true" />
-            )}
+            {v === value && <span className="forma-indicator" />}
             {icons[i]}
             {v[0].toUpperCase() + v.slice(1)}
           </Action>

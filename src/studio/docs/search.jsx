@@ -1,19 +1,32 @@
 import React, { useState, useEffect } from "react";
-import { Search } from "lucide-react";
-import { Dialog } from "../../kit/ui.jsx";
+import { Icon, Dialog, SearchField } from "../../kit/ui.jsx";
 import { Action } from "../../kit/action.jsx";
+import { iconKeywords } from "./icons.jsx";
 import { pages } from "./docs.jsx";
 const terms = {
   "Selection controls": "toggle switch radio checkbox",
+  "Local storage":
+    "localStorage persistence preferences cache browser settings save read createStorage",
+  Icons: "iconify lucide svg symbols gallery library " + iconKeywords,
   "Design tokens": "css variables colors accent surface radius",
-  "Text input": "field search textbox",
+  "Text input": "field textbox",
+  Search: "searchfield filter query find input",
   Feedback: "dialog modal toast status",
+  Transitions: "slide forward back zoom wipe duration animation",
+  "Action feedback": "shake ring confirm bounce error success animation",
   Entrances: "motion fade settle pop focus animation",
   "Staggered reveal": "motion revealOnEntry animation list",
   Dropdowns: "menu picker select",
   "Segmented control": "segments tabs",
   "Getting started": "overview quickstart",
-  Installation: "install npm react setup",
+  Installation:
+    "install npm react vite next.js typescript html setup github pages",
+  Loading: "spinner wait busy",
+  Skeleton: "placeholder shimmer",
+  Navigation: "navbar nav links menu",
+  Footer: "links bottom",
+  Breadcrumbs: "path navigation",
+  "Empty state": "emptystate no results",
   Notice: "alert banner dismiss",
   Progress: "loading meter bar",
   Accordion: "details summary disclosure",
@@ -23,7 +36,7 @@ const terms = {
 export function SearchButton({ open }) {
   return (
     <Action className="doc-search" aria-label="Search docs" onClick={open}>
-      <Search size={16} />
+      <Icon name="lucide:search" size={16} />
       Search docs <kbd>⌘ K</kbd>
     </Action>
   );
@@ -37,6 +50,24 @@ export function SearchDocs({ close, visit }) {
       [p.title, p.group, terms[p.title]].join(" ").toLowerCase().includes(w),
     ),
   );
+  const normalized = query.trim().toLowerCase();
+  if (normalized) {
+    const rank = (page) =>
+      page.title.toLowerCase() === normalized
+        ? 0
+        : page.title.toLowerCase().startsWith(normalized)
+          ? 1
+          : page.group.toLowerCase().startsWith(normalized)
+            ? 2
+            : 3;
+    results.sort((a, b) => rank(a) - rank(b));
+  }
+  const groupIcons = {
+    Introduction: "lucide:book-open",
+    Foundations: "lucide:layers",
+    Components: "lucide:blocks",
+    Motion: "lucide:sparkles",
+  };
   useEffect(() => {
     document
       .getElementById("match-" + index)
@@ -44,25 +75,24 @@ export function SearchDocs({ close, visit }) {
   }, [index, query]);
   return (
     <Dialog title="Search docs" variant="search-dialog" close={close}>
-      <input
-        className="field"
+      <SearchField
         autoFocus
         ref={React.useCallback((node) => {
           if (node) requestAnimationFrame(() => node.focus());
         }, [])}
         role="combobox"
-        aria-label="Search documentation"
+        label="Search documentation"
         aria-expanded="true"
         aria-controls="matches"
         aria-activedescendant={results.length ? "match-" + index : undefined}
         placeholder="Find a component, token or guide…"
         value={query}
-        onChange={(e) => {
-          set(e.target.value);
+        onChange={(value) => {
+          set(value);
           choose(0);
         }}
         onKeyDown={(e) => {
-          if (!results.length) return;
+          if (!results.length || e.nativeEvent.isComposing) return;
           if (["ArrowDown", "ArrowUp"].includes(e.key)) {
             e.preventDefault();
             choose(
@@ -74,23 +104,38 @@ export function SearchDocs({ close, visit }) {
         }}
       />
       <div id="matches" role="listbox" aria-label="Results">
-        {results.map((p, i) => (
-          <button
-            key={p.id}
-            role="option"
-            tabIndex={-1}
-            id={"match-" + i}
-            aria-selected={index === i}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => visit(p)}
-          >
-            {p.title}
-            <small>{p.group}</small>
-          </button>
-        ))}
+        {results.map((p, i) => {
+          const icon = groupIcons[p.group] ?? "lucide:book-open";
+          return (
+            <button
+              key={p.id}
+              role="option"
+              tabIndex={-1}
+              id={"match-" + i}
+              aria-selected={index === i}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => visit(p)}
+            >
+              <Icon name={icon} size={17} />
+              <span>{p.title}</span>
+              <small>{p.group}</small>{" "}
+              {index === i && <Icon name="lucide:corner-down-left" size={14} />}
+            </button>
+          );
+        })}
       </div>
       {!results.length && <p>No results. Try “button” or “motion”.</p>}
-      <small>↑ ↓ Navigate　 ↵ Open　 Esc Close</small>
+      <div className="search-hints">
+        <span>
+          <kbd>↑ ↓</kbd> Navigate
+        </span>
+        <span>
+          <kbd>↵</kbd> Open
+        </span>
+        <span>
+          <kbd>Esc</kbd> Close
+        </span>
+      </div>
     </Dialog>
   );
 }

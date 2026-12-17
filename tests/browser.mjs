@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { iconGroups } from "../src/kit/components/Icon/groups.js";
 import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -9,7 +10,8 @@ const server = await preview({ preview: { host: "127.0.0.1" } });
 let b;
 try {
   b = await chromium.launch({ channel: "chrome" });
-  const p = await b.newPage({ reducedMotion: "no-preference" });
+  const context = await b.newContext({ reducedMotion: "no-preference" });
+  const p = await context.newPage();
   const errors = [];
   p.on("pageerror", (e) => {
     console.error(e.message);
@@ -64,6 +66,10 @@ try {
   };
   await p.keyboard.press("ControlOrMeta+k");
   const find = p.getByRole("combobox", { name: "Search documentation" });
+  await find.fill("motion");
+  await find.press("Escape");
+  await p.locator(".search-dialog").waitFor({ state: "detached" });
+  await p.keyboard.press("ControlOrMeta+k");
   await find.fill("accordion");
   await find.press("Enter");
   await p.getByText("Where are notes stored?", { exact: true }).click();
@@ -73,6 +79,50 @@ try {
   await find.fill("checkbox");
   await find.press("Enter");
   await p.getByRole("heading", { name: "Selection controls" }).waitFor();
+  await topic("Navigation");
+  await click("Stats");
+  await p.getByText("10 wins · 2 draws · 2 losses").waitFor();
+  await topic("Footer");
+  await p.locator(".forma-footer a").last().click();
+  await p.locator(".guide h1").filter({ hasText: "Installation" }).waitFor();
+  await topic("Loading");
+  assert.equal(
+    await animation(".forma-loading:first-child > span"),
+    "forma-spin",
+  );
+  await click("HTML / JavaScript");
+  assert.match(await p.locator(".guide pre").innerText(), /h\(Loading,/);
+  await click("React / Next.js");
+  assert.match(await p.locator(".guide pre").innerText(), /@anish-thapa4/);
+  await click("Search docs");
+  await find.fill("lucide:trophy");
+  await find.press("Enter");
+  await p.getByRole("heading", { level: 1, name: "Icons" }).waitFor();
+  assert.equal(
+    await p.locator(".icon-grid svg.forma-icon").count(),
+    Object.values(iconGroups).flat().length,
+  );
+  await pick("Category", "Workspace");
+  await p.getByRole("searchbox", { name: "Search icons" }).fill("folder");
+  await click("Select folder");
+  await click("32");
+  assert.equal(await p.locator(".icon-swatch svg").getAttribute("width"), "32");
+  await click("HTML / JavaScript");
+  assert.match(
+    await p.locator(".guide pre").first().innerText(),
+    /lucide:folder/,
+  );
+  await topic("Search");
+  const files = p.getByRole("searchbox", { name: "Search files" });
+  await files.fill("asset");
+  await click("Clear search files");
+  assert.equal(await files.inputValue(), "");
+  assert.ok(await files.evaluate((node) => node === document.activeElement));
+  await topic("Skeleton");
+  assert.equal(await p.locator(".forma-skeleton span").count(), 3);
+  await topic("Empty state");
+  await click("Clear filters");
+  await click("Apply filters");
   await topic("Pagination");
   await click("Next");
   await p.getByText("2 / 5").waitFor();
@@ -85,6 +135,29 @@ try {
       .click();
     await p.locator(".settings").waitFor({ state: "detached" });
   };
+  await settings();
+  await click("View guide");
+  await p.getByRole("heading", { name: "Local storage", level: 1 }).waitFor();
+  await click("Compact");
+  await click("Journal");
+  await p.locator('.storage-example ul[data-density="Comfortable"]').waitFor();
+  await click("Portfolio");
+  await p.locator('.storage-example ul[data-density="Compact"]').waitFor();
+  await p.reload();
+  await p.locator('.storage-example ul[data-density="Compact"]').waitFor();
+  const peer = await p.context().newPage();
+  await peer.goto(server.resolvedUrls.local[0] + "#local-storage");
+  await peer.getByRole("button", { name: "Comfortable", exact: true }).click();
+  await p.locator('.storage-example ul[data-density="Comfortable"]').waitFor();
+  await peer.close();
+  await topic("Transitions");
+  await click("Wipe");
+  assert.equal(await animation(".motion-panel"), "forma-wipe");
+  await click("Next step");
+  await p.locator(".motion-panel").getByText("In progress").waitFor();
+  await topic("Action feedback");
+  await click("Shake");
+  assert.equal(await animation(".motion-canvas .motion-tile"), "forma-shake");
   await topic("Entrances");
   await click("Pop");
   await button("Replay animation").first().click();
@@ -171,9 +244,25 @@ try {
   await done();
   await topic("Segmented control");
   await click("Monthly");
-  assert.equal(await animation(".samples .forma-indicator"), "forma-slide");
+  assert.equal(
+    await animation(".samples .demo .forma-indicator"),
+    "forma-slide",
+  );
   await settings();
+  const logoColor = () =>
+    p.locator(".brand-mark").evaluate(async (el) => {
+      await Promise.allSettled(
+        el.parentElement.getAnimations().map((a) => a.finished),
+      );
+      const style = getComputedStyle(el);
+      return (
+        style.maskImage.includes("forma-mark.svg") && style.backgroundColor
+      );
+    });
+  await click("Light");
+  assert.equal(await logoColor(), "rgb(24, 24, 27)");
   await click("Dark");
+  assert.equal(await logoColor(), "rgb(250, 250, 250)");
   await done();
   await p.reload();
   await p.waitForSelector("html[data-effective-mode=dark]");
@@ -203,6 +292,12 @@ try {
       await p.waitForSelector("html[data-still=false]");
     }
     await click("Docs");
+    await topic("Loading");
+    assert.equal(await animation(".forma-loading:first-child > span"), "none");
+    await topic("Transitions");
+    assert.equal(await animation(".motion-panel"), "none");
+    await topic("Action feedback");
+    assert.equal(await animation(".motion-canvas .motion-tile"), "none");
     await topic("Design tokens");
     assert.equal(await animation(pill), "none");
     assert.equal(await animation("main > .forma-page"), "none");
@@ -223,6 +318,42 @@ try {
   await p.emulateMedia({ reducedMotion: "no-preference" });
   await click("Example");
 
+  await p.getByRole("navigation", { name: "Arena pages" }).waitFor();
+  async function checkFilters() {
+    const bounds = await p.locator(".arena-filter").evaluate((el) => {
+      const rect = (selector) =>
+        el.querySelector(selector).getBoundingClientRect();
+      const picker = rect(".picker-trigger"),
+        search = rect(".forma-search"),
+        icon = rect(".forma-search svg");
+      return [
+        picker.top - search.top,
+        picker.height - search.height,
+        icon.top + icon.height / 2 - search.top - search.height / 2,
+      ];
+    });
+    assert.ok(
+      bounds.every((n) => Math.abs(n) < 1),
+      JSON.stringify(bounds),
+    );
+  }
+  await checkFilters();
+  await click("Next");
+  assert.equal(await animation(".ranking"), "forma-forward");
+  await click("Previous");
+  assert.equal(await animation(".ranking"), "forma-back");
+  await settings();
+  await p.getByRole("radio", { name: "Picker sheet" }).check();
+  await done();
+  await checkFilters();
+  await settings();
+  await p.getByRole("radio", { name: "Compact menu" }).check();
+  await done();
+  await click("Clubs");
+  await click("Browse teams");
+  await p.getByRole("searchbox", { name: "Search clubs" }).fill("xyz");
+  assert.equal(await p.locator(".ranking").count(), 0);
+  await click("Clear search");
   for (const name of ["Summit League", "Grove League", "Harbor League"]) {
     await pick("League", name);
     const teams = new Set();
@@ -238,16 +369,51 @@ try {
   }
   await p.locator(".club button").first().click();
   await click("Follow club");
+  assert.equal(
+    await animation(".club-name .forma-icon-filled"),
+    "forma-confirm",
+  );
   await click("Clubs");
   await button("Unfollow").waitFor();
   await click("Stats");
-  await p.locator(".league-stats").first().waitFor();
+  await p
+    .locator('.league-stats[data-forma-entry="visible"]')
+    .first()
+    .waitFor();
   await click("Standing");
 
+  let releaseEditor;
+  const editorReady = new Promise((resolve) => {
+    releaseEditor = resolve;
+  });
+  await p.route("**/folio-*.js", async (route) => {
+    await editorReady;
+    await route.continue();
+  });
   await click("Workspace");
+  try {
+    await p.getByText("Opening Folio").waitFor();
+    await p.locator(".folio-loading .forma-skeleton").waitFor();
+  } finally {
+    releaseEditor();
+  }
   const body = p.getByRole("textbox", { name: "Note body" });
   await body.waitFor();
-  await click("Toggle sidebar");
+  await click("Search notes");
+  assert.equal(await animation(".library"), "forma-back");
+  const noteSearch = p.getByRole("searchbox", { name: "Search notes" });
+  assert.ok(
+    await noteSearch.evaluate((input) => input === document.activeElement),
+  );
+  await noteSearch.fill("no-result-xyz");
+  await noteSearch.press("Escape");
+  assert.equal(await noteSearch.inputValue(), "");
+  await noteSearch.press("Escape");
+  await click("Library");
+  await p
+    .getByRole("searchbox", { name: "Search notes" })
+    .fill("no-result-xyz");
+  await click("Clear search");
   await click("New note");
   await p.getByRole("textbox", { name: "Note title" }).fill("Test notebook");
   await body.click();
@@ -258,9 +424,28 @@ try {
   await p.getByLabel("Word goal").fill("4");
   await p.locator(".writing-goal").getByText("50%").waitFor();
   await click("Open DriveOnGo");
+  await click("Clear recents");
+  assert.equal(await p.locator(".recents").count(), 0);
+  await click("Undo");
+  await p.locator(".recents").waitFor();
+  await click("Favorites");
+  await p.getByText("No favorites yet").waitFor();
+  await click("Show all apps");
   await p.getByRole("searchbox", { name: "Search apps" }).fill("xyz");
   await click("Show all apps");
   await click("Favorite Folio");
+  const favorite = button("Favorite Folio").locator(".forma-icon-filled");
+  assert.ok(
+    await favorite.evaluate(
+      (svg) =>
+        getComputedStyle(svg.querySelector("path")).fill ===
+        getComputedStyle(svg).color,
+    ),
+  );
+  assert.equal(
+    await animation(".app-card .forma-icon-filled"),
+    "forma-confirm",
+  );
   await click("Favorites");
   assert.equal(await button("Open Arena").count(), 0);
   await p.getByRole("searchbox", { name: "Search apps" }).fill("Writing");
@@ -326,16 +511,57 @@ try {
   }
   await click("Example");
   for (const [layout, component] of [
-    ["Workspace", "Selection controls"],
-    ["Directory", "Notice"],
-    ["Dashboard", "Pagination"],
+    ["Workspace", "Transitions"],
+    ["Directory", "Staggered reveal"],
+    ["Dashboard", "Icons"],
+    ["Workspace", "Breadcrumbs"],
+    ["Workspace", "Loading"],
+    ["Workspace", "Skeleton"],
+    ["Directory", "Footer"],
+    ["Directory", "Empty state"],
+    ["Dashboard", "Navigation"],
   ]) {
     await click(layout);
     await p.locator(".component-map summary").click();
-    await p.locator(".component-map a").filter({ hasText: component }).click();
+    const links = p.locator(".component-map a");
+    const items = await links.allTextContents();
+    for (const name of [
+      "Icons",
+      "Search",
+      "Entrances",
+      "Interactions",
+      "Action feedback",
+    ])
+      assert.ok(items.includes(name), layout + " needs " + name);
+    await p
+      .locator(".component-map")
+      .getByRole("link", { name: component, exact: true })
+      .click();
     await p.locator(".guide h1").filter({ hasText: component }).waitFor();
     await p.goBack();
     await p.locator(".layout-preview").waitFor();
+  }
+  const stored = await p.evaluate(() =>
+    Object.fromEntries(
+      Object.keys(localStorage).map((key) => [
+        key,
+        JSON.parse(localStorage.getItem(key)),
+      ]),
+    ),
+  );
+  for (const [key, field] of [
+    ["studio:v1:preferences", "appearance"],
+    ["studio:v1:preferences", "picker"],
+    ["folio:v1:documents", "notes"],
+    ["directory:v1:history", "recents"],
+    ["portfolio-demo:v1:preferences", "density"],
+  ]) {
+    assert.ok(Object.hasOwn(stored["forma:" + key], field), field);
+  }
+  for (const value of Object.values(stored)) {
+    assert.ok(
+      !Object.hasOwn(value, "club") && !Object.hasOwn(value, "favorites"),
+    );
   }
   await p.goto(server.resolvedUrls.local[0] + "#installation");
   const hosted = await p.locator(".guide pre code").first().innerText();

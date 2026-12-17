@@ -16,7 +16,15 @@ Run `npm ci` and `npm run dev` for Studio. Run `npm test` for a production build
 
 Each folder in `src/kit/components/` pairs a component with its stylesheet. For example, edit `Button/Button.jsx` for markup and `Button/Button.css` for styles. Shared tokens, fields and native control rules live in `src/kit/base.css`. Import styles through `src/kit/forma.css` once. Register new styles there and export new components from `ui.jsx`.
 
-Studio is a single-page app. The hash listener in `src/studio/main.jsx` opens Layouts for `#layouts` and Docs for other hashes. In `src/studio/docs/docs.jsx`, the groups list supplies page titles and IDs for links and search. To add a component guide like Badge, add its entry to `extra` and its demo to `Live` in `src/studio/docs/reference.jsx`. Layout switching uses React state in `src/studio/layouts/layouts.jsx`.
+Studio is a single-page app. The hash listener in `src/studio/main.jsx` opens Example for `#layouts` and Docs for other hashes. In `src/studio/docs/docs.jsx`, the groups list supplies page titles and IDs for links and search. To add a component guide like Badge, add its entry to `extra` and its demo to `Live` in `src/studio/docs/reference.jsx`. Layout switching uses React state in `src/studio/layouts/layouts.jsx`.
+
+## React, Vite and Next.js
+
+Run `npm ci` and `npm pack` in Forma. This builds Studio, the hosted kit, and a local React library in `lib/`. The scoped package is private and has no npm publishing workflow. Only the Studio and hosted kit in `dist/` go to Pages. Pushing to main triggers the Pages workflow.
+
+In your React project, copy the resulting archive into `vendor/` and run `npm install ./vendor/anish-thapa4-forma-0.1.0.tgz`. Include the archive and lockfile in the consuming project for reproducible builds. React and React DOM 19 are peer dependencies. Use TypeScript 5.4 or later. Import `@anish-thapa4/forma/styles.css` before app styles in Vite’s src/main.jsx or src/main.tsx, or the Next.js root layout. Vite uses the existing React root and needs no "use client" directive. Import controls from `@anish-thapa4/forma` in client components. The package leaves the document theme alone until you call apply. See Studio → Installation for a complete example.
+
+Use `npm version patch --no-git-tag-version` before packing a changed version, then install the new archive. Run `npm run build:kit` to refresh only the hosted files or `npm run build:package` for the library alone.
 
 ## Hosted HTML
 
@@ -43,9 +51,9 @@ Call apply in the browser before rendering. Reapply on system color scheme chang
 
 ## Navigation and controls
 
-Pass `sticky` to the top-level `Navigation` and place it immediately after a `.forma-masthead` with the brand and a `.forma-tools` group. The center pill follows the Ludos navigation in local revision `2aa2561`. It collapses after 90px of downward scrolling. Scrolling up or activating the compact control expands it. Nested navigation stays in place.
+Pass `sticky` to the top-level `Navigation` and place it immediately after a `.forma-masthead` with the brand and a `.forma-tools` group. The navigation bar collapses after 90px of downward scrolling. Scrolling up or activating the compact control expands it. Nested navigation stays in place.
 
-The toggle dimensions, tooltip positioning and text field interactions follow the local NotesOnGo revision `7c97bf2`. `Toggle` supports `size="sm"`, `"md"` (default) and `"lg"`. Use `Button` for standard actions and `Action` from action.jsx for custom controls. Both show a tooltip on mouse hover and keyboard focus. Set `tooltip` for a descriptive hint or let it use the accessible label or button text. Supply `aria-label` for icon-only buttons. Buttons default to `type="button"`. Use `type="submit"` for forms.
+`Toggle` supports `size="sm"`, `"md"` (default) and `"lg"`. Use `Button` for standard actions and `Action` from action.jsx for custom controls. Both show a tooltip on mouse hover and keyboard focus. Set `tooltip` for a descriptive hint or let it use the accessible label or button text. Supply `aria-label` for icon-only buttons. Buttons default to `type="button"`. Use `type="submit"` for forms.
 
 ### Selection controls
 
@@ -59,25 +67,35 @@ Open the gear to change appearance across all three previews. Docs combines setu
 
 All three previews use PreviewHeader, shared controls and the current Forma appearance.
 
-- **Dashboard · Arena** generates three fictional leagues with 15 clubs each. A seeded round robin produces the standings and stats. Open a team in Standing to follow it in My Club or write club notes in Folio.
+- **Dashboard · Arena** generates three fictional leagues with 15 clubs each. A seeded round robin produces the standings and stats. Open a team in Standing to follow it in Clubs or write club notes in Folio.
 - **Workspace · Folio** uses Slate with an integrated title and formatting toolbar, a searchable library, local autosave and plain-text import and export. When Auto Save is off, save before closing or reloading Studio.
 - **Directory · DriveOnGo** opens Arena and Folio inside Studio. Search, favorites and recent apps work locally.
 
-Studio keeps notes under `forma:matchbook:v1`, the selected club under `forma:arena:club`, favorites and history under `forma:drive:favorites` and `forma:drive:recent`, and dropdown style under `forma:picker`. Appearance export contains only portable appearance settings. Reset appearance also restores the compact menu and leaves preview data intact.
+## Local storage
+
+Use `createSiteStorage("your-site", {section:"preferences", version:1})` to address a record such as `forma:your-site:v1:preferences`. Assign distinct IDs to different sites sharing an origin. Other sections can store drafts or caches independently. Use `scope:"session"` for tab-scoped state. Changing versions selects a new record, so migrate any data you need first. The lower-level `createStorage(key)` remains available for existing keys.
+
+Call `read(field, fallback)`, check the boolean result of `save(field, value)`, and use `subscribe(listener)` to reread changes from other tabs. Store JSON data only. List only disposable fields in the cache option. Storage is scoped to the browser origin. See Docs → Local storage for an interactive example.
+
+## Icons and search
+
+The `Icon` component renders a curated Lucide set with Iconify’s offline React renderer. Use `<Icon name="lucide:bookmark" size={20} />` next to text. Supply `label` for a standalone meaningful icon. Edit `src/kit/components/Icon/groups.js` and run `npm run icons` to regenerate the SVG data and TypeScript names before building. The license notices are in `public/icon-licenses.txt`.
+
+Use `<SearchField label="Search files" value={query} onChange={setQuery} />` for controlled searches. The clear action returns focus to the input. Docs search also supports Command or Control + K, arrow keys, Enter and Escape.
 
 ## Shared motion
 
-Forma uses the Ludos motion system across all presets. `forma.css` already includes `motion.css`. The shared React components handle navigation, segmented controls, buttons, toggles, page entry and dialog transitions. Use `Navigation` with the same values, value, onChange and label props as `Segments`. Keep the navigation mounted across page changes so the highlight can travel between buttons.
+Forma uses the same motion system across all presets. `forma.css` includes all motion rules. The shared React components handle navigation, segmented controls, buttons, toggles, page entry and dialog transitions. Use `Navigation` with the same values, value, onChange and label props as `Segments`. Keep the navigation mounted across page changes so the highlight can travel between buttons.
 
-### Motion only, including NotesOnGo
+### Motion in React
 
-Copy `motion.css` and `motion.js` together. Import the CSS once in the app stylesheet or root layout. The JavaScript module uses React 19 and initializes browser APIs only on the client. It does not require Tailwind, Lucide or Forma fonts. Set `--active` and `--on-active` for the selected pill, and mirror the app's Reduce motion setting on the document root as `data-still="true"`. System reduced motion takes precedence.
+Use the built stylesheet for motion and import helpers from the package. Import the CSS once in the app stylesheet or root layout. The JavaScript module uses React 19 and initializes browser APIs only on the client. The compiled stylesheet includes fonts, a CSS reset and global theme rules. Set `--active` and `--on-active` for the selected pill, and mirror the app's Reduce motion setting on the document root as `data-still="true"`. System reduced motion takes precedence.
 
 For example, a settings switcher in a React client component can use the motion layer directly.
 
 ```jsx
 "use client";
-import { useIndicator, revealOnEntry } from "./motion.js";
+import { useIndicator, revealOnEntry } from "@anish-thapa4/forma";
 
 export function SettingsTabs({ sections, active, choose }) {
   const track = useIndicator(active);
@@ -104,6 +122,6 @@ Use stable note IDs for list keys. Apply `forma-page` to the entering workspace 
 
 ## Scope
 
-Classic, Terrace and Gazette palettes, Frosted gradient stops and Brutalism borders and shadow derive from the local Ludos global.css snapshot. Forma adapts component geometry and appearance controls. Purple is the initial accent. The three numbered proposals retain the original design decisions and rollout questions.
+Forma provides five design presets. Purple is the initial accent.
 
 The playground uses sample content. It does not sync with or migrate any application. Before adoption, check actual app workflows, SSR initialization, color contrast, keyboard behavior and Safari on devices.

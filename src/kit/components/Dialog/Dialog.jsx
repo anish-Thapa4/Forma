@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X } from "lucide-react";
+import { Icon } from "../Icon/Icon.jsx";
 import { Button } from "../Button/Button.jsx";
 
 export function Dialog({ title, children, close, variant = "" }) {
@@ -64,7 +64,7 @@ export function Dialog({ title, children, close, variant = "" }) {
       <div className="flex items-center justify-between mb-4">
         <h2>{title}</h2>
         <Button variant="icon" aria-label="Close" onClick={dismiss}>
-          <X size={17} />
+          <Icon name="lucide:x" size={17} />
         </Button>
       </div>
       {typeof children === "function" ? children(dismiss) : children}

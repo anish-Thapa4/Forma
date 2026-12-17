@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { X } from "lucide-react";
+import { Icon } from "../Icon/Icon.jsx";
 import { Button } from "../Button/Button.jsx";
 
 export function Notice({ title, children, onDismiss }) {
@@ -13,7 +13,7 @@ export function Notice({ title, children, onDismiss }) {
       </div>
       {onDismiss && (
         <Button variant="icon" aria-label="Dismiss notice" onClick={onDismiss}>
-          <X size={16} />
+          <Icon name="lucide:x" size={16} />
         </Button>
       )}
     </div>

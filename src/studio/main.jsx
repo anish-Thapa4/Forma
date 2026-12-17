@@ -1,22 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  Monitor,
-  Sun,
-  Moon,
-  Check,
-  Plus,
-  ArrowUpRight,
-  Download,
-  Upload,
-  RotateCcw,
-  Settings,
-  BookOpen,
-  PanelsTopLeft,
-  Heart,
-  Search,
-  Copy,
-} from "lucide-react";
 import { Dropdown } from "../kit/dropdown.jsx";
 import { SearchDocs, SearchButton } from "./docs/search.jsx";
 import { Docs, Example } from "./docs/docs.jsx";
@@ -24,6 +7,7 @@ import { Layouts } from "./layouts/layouts.jsx";
 import { Action } from "../kit/action.jsx";
 import { revealOnEntry } from "../kit/motion.js";
 import {
+  Icon,
   Navigation,
   Button,
   Segments,
@@ -34,7 +18,6 @@ import {
 } from "../kit/ui.jsx";
 import {
   apply,
-  load,
   defaults,
   options,
   accents,
@@ -43,10 +26,10 @@ import {
 } from "../kit/appearance.js";
 import "../kit/forma.css";
 import "./studio.css";
-const key = "forma:preferences:v1",
-  initial = load(key);
+import { storage, readAppearance, readPicker } from "./storage.js";
+const initial = readAppearance();
 apply(initial);
-const icon = (I) => <I size={16} strokeWidth={1.8} />;
+const icon = (name) => <Icon name={name} size={16} />;
 function Placeholder() {
   return (
     <svg
@@ -73,15 +56,14 @@ function Placeholder() {
 function Components({ open, toast }) {
   const [liked, like] = useState(false),
     [enabled, enable] = useState(true),
-    [view, setView] = useState("Weekly"),
-    [query, setQuery] = useState("");
+    [view, setView] = useState("Weekly");
   return (
     <div className="samples">
       <Example
         title="Buttons"
         description="Give the main action the primary variant. Supply an accessible label for icon buttons. Hover or focus to read the tooltip."
         code={
-          '<Button variant="primary" onClick={createProject}>Create</Button>\n<Button onClick={showDetails}>Details</Button>'
+          '<Button variant="primary" onClick={() => alert("Created")}>Create</Button>\n<Button onClick={() => alert("Details")}>Details</Button>'
         }
       >
         <div className="sample-content">
@@ -91,7 +73,7 @@ function Components({ open, toast }) {
               tooltip="Create a new project"
               onClick={() => open("New project")}
             >
-              {icon(Plus)} Create
+              {icon("lucide:plus")} Create
             </Button>
             <Button
               tooltip="View button details"
@@ -106,11 +88,12 @@ function Components({ open, toast }) {
               variant="icon"
               onClick={() => like(!liked)}
             >
-              <Heart
+              <Icon
+                name="lucide:heart"
                 key={String(liked)}
-                className="forma-pop"
+                className={liked ? "forma-confirm" : "forma-pop"}
                 size={17}
-                fill={liked ? "currentColor" : "none"}
+                filled={liked}
               />
             </Button>
           </div>
@@ -120,35 +103,14 @@ function Components({ open, toast }) {
         title="Text input"
         description="Use the field class on a native input. Always provide a visible label or an accessible name."
         code={
-          '<input className="field" type="search" aria-label="Search components" />'
+          '<label>Project name<input className="field" placeholder="Untitled project" /></label>'
         }
       >
         <div className="sample-content">
-          <div className="search">
-            {icon(Search)}
-            <input
-              className="field"
-              type="search"
-              placeholder="Search components…"
-              aria-label="Search components"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
-          {query && (
-            <small>
-              {[
-                "Buttons",
-                "Text input",
-                "Selection controls",
-                "Card",
-                "Segmented control",
-                "Dialog",
-              ]
-                .filter((x) => x.toLowerCase().includes(query.toLowerCase()))
-                .join(", ") || "No matches"}
-            </small>
-          )}
+          <label>
+            Project name
+            <input className="field" placeholder="Untitled project" />
+          </label>
         </div>
       </Example>
       <Example
@@ -196,7 +158,7 @@ function Components({ open, toast }) {
               aria-label="Preview image"
               onClick={() => open("Mountain view")}
             >
-              {icon(ArrowUpRight)}
+              {icon("lucide:arrow-up-right")}
             </Button>
           </div>
         </div>
@@ -284,7 +246,7 @@ function Tokens({ toast }) {
               "--" + x,
             )}
           </code>
-          {icon(Copy)}
+          {icon("lucide:copy")}
         </Action>
       ))}
     </section>
@@ -325,24 +287,21 @@ function Studio() {
   }
   const draft = React.useRef(null);
   const lastLayout = React.useRef("Dashboard");
-  const [picker, setPicker] = useState(() => {
-    try {
-      return ["Picker sheet", "Ludos"].includes(
-        localStorage.getItem("forma:picker"),
-      )
-        ? "Picker sheet"
-        : "Compact menu";
-    } catch {
-      return "Compact menu";
-    }
-  });
+  const [picker, setPicker] = useState(readPicker);
+  useEffect(
+    () =>
+      storage.subscribe(() => {
+        const next = readAppearance();
+        apply(next);
+        set(next);
+        setPicker(readPicker());
+      }),
+    [],
+  );
   function choosePicker(style) {
     setPicker(style);
-    try {
-      localStorage.setItem("forma:picker", style);
-    } catch {
-      toast("Storage unavailable");
-    }
+    if (!storage.save("picker", style))
+      toast("Dropdown style kept in this tab only");
   }
   const timer = React.useRef();
   function toast(msg) {
@@ -354,11 +313,9 @@ function Studio() {
     const next = { ...a, ...change };
     apply(next);
     set(next);
-    try {
-      localStorage.setItem(key, pack(next));
-    } catch {
-      toast("Storage unavailable");
-    }
+    const saved = storage.save("appearance", next);
+    if (!saved) toast("Appearance kept in this tab only");
+    return saved;
   }
   useEffect(() => {
     const media = matchMedia("(prefers-color-scheme: dark)"),
@@ -395,7 +352,7 @@ function Studio() {
           aria-label="About Forma Studio"
           onClick={() => open("About Forma Studio")}
         >
-          <img src="./forma-mark.svg" height="32" alt="Logo"/>
+          <span className="brand-mark" aria-hidden="true" />
           Forma
         </Action>
         <div className="forma-tools" role="group" aria-label="Tools">
@@ -405,7 +362,7 @@ function Studio() {
             tooltip="Appearance settings"
             onClick={() => open("Settings")}
           >
-            {icon(Settings)}
+            {icon("lucide:settings")}
           </Button>
           <Button
             variant="icon"
@@ -420,7 +377,7 @@ function Studio() {
               link.click();
             }}
           >
-            {icon(Download)}
+            {icon("lucide:download")}
           </Button>
         </div>
       </header>
@@ -434,7 +391,7 @@ function Studio() {
           if (v === "Example") location.hash = "layouts";
           else if (location.hash === "#layouts") location.hash = "";
         }}
-        icons={[BookOpen, PanelsTopLeft].map(icon)}
+        icons={["lucide:book-open", "lucide:panels-top-left"].map(icon)}
       />
 
       {modal === "Settings" && (
@@ -449,7 +406,7 @@ function Studio() {
                 choosePicker("Compact menu");
               }}
             >
-              {icon(RotateCcw)}
+              {icon("lucide:rotate-ccw")}
             </Button>
           </div>
 
@@ -459,7 +416,9 @@ function Studio() {
               <Segments
                 label="Mode"
                 values={options.mode}
-                icons={[Monitor, Sun, Moon].map(icon)}
+                icons={["lucide:monitor", "lucide:sun", "lucide:moon"].map(
+                  icon,
+                )}
                 value={a.mode}
                 onChange={(mode) => update({ mode })}
               />
@@ -494,7 +453,11 @@ function Studio() {
                     onClick={() => update({ accent: v })}
                   >
                     {a.accent === v && (
-                      <Check className="forma-pop" size={16} />
+                      <Icon
+                        name="lucide:check"
+                        className="forma-pop"
+                        size={16}
+                      />
                     )}
                   </Action>
                 ))}
@@ -516,7 +479,7 @@ function Studio() {
               tooltip="Import appearance from JSON"
               onClick={() => document.getElementById("file").click()}
             >
-              {icon(Upload)}Import appearance
+              {icon("lucide:upload")}Import appearance
             </Button>
             <input
               hidden
@@ -528,15 +491,29 @@ function Studio() {
                 if (!f) return;
                 e.target.value = "";
                 try {
-                  update(parse(await f.text()));
+                  const saved = update(parse(await f.text()));
                   fail("");
-                  toast("Appearance imported");
+                  if (saved) toast("Appearance imported");
                 } catch {
                   fail("Choose a valid Forma v1 appearance file.");
                 }
               }}
             />
             {error && <p role="alert">{error}</p>}
+            <hr />
+            <div className="row between wrap">
+              <h3>Local storage</h3>
+              <Button
+                tooltip="Open the local storage guide"
+                onClick={() => visit({ id: "local-storage" })}
+              >
+                View guide
+              </Button>
+            </div>
+            <small>
+              Settings and preview data stay in this browser. Export saves only
+              your appearance.
+            </small>
           </div>
         </Dialog>
       )}
@@ -593,9 +570,9 @@ function Studio() {
             ) : (
               <p>
                 {modal === "About Forma Studio"
-                  ? "Forma Studio 0.1.0 · Shared design system for Ludos, NotesOnGo and future applications."
+                  ? "Forma Studio 0.1.0 · A foundation for building interfaces with shared components, themes and motion."
                   : modal === "Forma Studio"
-                    ? "Forma 0.1.0 · Adjust appearance to preview shared controls and layouts. Settings stay in this browser. Export and import transfer appearance only. Layouts stores preview notes, followed clubs, favorites and recent apps in this browser. Select a token to copy its CSS reference."
+                    ? "Forma 0.1.0 · Adjust appearance to preview shared controls and layouts. Settings stay in this browser. Export and import transfer appearance only. Each site uses its own storage key. Select a token to copy its CSS reference."
                     : modal === "Button details"
                       ? "Secondary buttons use a surface fill, a fine border and the current text color."
                       : "Press Escape or use the close button to return to the preview."}

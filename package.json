@@ -1,37 +1,66 @@
 {
-  "name": "forma",
+  "name": "@anish-thapa4/forma",
   "version": "0.1.0",
   "scripts": {
-    "test": "npm run build && node tests/browser.mjs",
+    "test": "npm run build && npm run typecheck && node tests/storage.mjs && node tests/browser.mjs",
     "dev": "vite",
-    "build": "vite build && vite build --mode browser",
+    "build": "vite build && npm run build:kit && npm run build:package && node scripts/verify.mjs",
     "start": "vite",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:kit": "vite build --mode browser",
+    "build:package": "vite build --mode package && node scripts/package.mjs",
+    "typecheck": "tsc -p tests/types && tsc -p tests/types --strict false",
+    "prepack": "npm run build && npm run typecheck",
+    "icons": "node scripts/icons.mjs"
   },
   "keywords": [],
   "author": "",
-  "description": "",
-  "dependencies": {
+  "description": "Forma UI components and motion for React",
+  "devDependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/manrope": "^5.3.2",
     "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@iconify-json/lucide": "^1.2.167",
+    "@iconify/react": "^6.0.5",
     "@tailwindcss/vite": "^4.3.5",
-    "lucide-react": "^1.92.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "slate": "^0.124.1",
     "slate-history": "^0.113.1",
     "slate-react": "^0.124.2",
     "tailwindcss": "^4.3.5",
+    "typescript": "5.9",
     "vite": "^8.4.4"
   },
-  "devDependencies": {
-    "prettier": "^3.10.3"
-  },
   "type": "module",
-  "private": true
+  "private": true,
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "files": [
+    "lib"
+  ],
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./styles.css": {
+      "types": "./lib/styles.d.ts",
+      "default": "./lib/styles.css"
+    }
+  }
 }

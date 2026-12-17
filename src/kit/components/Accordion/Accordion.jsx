@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronDown } from "lucide-react";
+import { Icon } from "../Icon/Icon.jsx";
 
 export function Accordion({ items }) {
   const name = React.useId();
@@ -11,7 +11,7 @@ export function Accordion({ items }) {
         <details name={name} key={title}>
           <summary>
             {title}
-            <ChevronDown size={16} />
+            <Icon name="lucide:chevron-down" size={16} />
           </summary>
           <div>{content}</div>
         </details>

@@ -1,0 +1,65 @@
+.forma-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px 0 15px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #00000005;
+  transition:
+    border-color 160ms,
+    box-shadow 160ms;
+}
+.forma-search > svg {
+  flex: none;
+}
+.forma-search:hover {
+  border-color: var(--edge);
+}
+.forma-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 23%, transparent);
+}
+.forma-search input {
+  appearance: none;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  outline: none;
+  padding: 0;
+  caret-color: var(--ink);
+}
+.forma-search input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.forma-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.forma-search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--muted);
+}
+.forma-search-clear:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  .forma-search:focus-within {
+    outline: 2px solid Highlight;
+  }
+}

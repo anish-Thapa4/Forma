@@ -1,5 +1,19 @@
 import React, { useState } from "react";
-import { Badge, Notice, Accordion, Progress, Pagination, Button } from "../../kit/ui.jsx";
+import {
+  SearchField,
+  Loading,
+  Skeleton,
+  Navigation,
+  Footer,
+  Breadcrumbs,
+  EmptyState,
+  Badge,
+  Notice,
+  Accordion,
+  Progress,
+  Pagination,
+  Button,
+} from "../../kit/ui.jsx";
 
 const items = [
   {
@@ -9,6 +23,34 @@ const items = [
   { title: "Can I take a copy?", content: "Use Export plain text in Folio." },
 ];
 export const extra = {
+  Search: [
+    "Pass the current query to value. Use onChange to filter your data as the user types. The clear button restores focus to the input.",
+    'const [query, setQuery] = useState("");\n\n<SearchField label="Search files" value={query} onChange={setQuery} />',
+  ],
+  Navigation: [
+    "Give each page a unique label. Keep the selected page in state and render its content below the navigation. Use sticky on a top-level bar to collapse it on scroll.",
+    'const [page, setPage] = useState("Clubs");\n\n<Navigation label="League" values={["Clubs", "Table", "Stats"]} value={page} onChange={setPage} />\n<p>{page}</p>',
+  ],
+  Loading: [
+    "Render the status while a request is pending. Name the task in label and replace the spinner with data or an error when it finishes. Use Progress when the total is known.",
+    '<Loading label="Loading scores" />',
+  ],
+  Skeleton: [
+    "Reserve space for text while a list loads. Set lines to the expected row count and replace the placeholder once the content arrives. Use Loading alongside it for a spoken status.",
+    "<Skeleton lines={3} />",
+  ],
+  Breadcrumbs: [
+    "List parent pages from the top level down. Supply a label and URL for each parent, then pass the current page title separately. For a panel such as Folio’s library, pass onClick instead of href.",
+    '<Breadcrumbs items={[{ label: "Home", href: "./" }]} current="Clubs" />',
+  ],
+  Footer: [
+    "Place the footer after your main content. Pass the site name as children and add links with distinct destinations. Leave links out for a simple credit.",
+    '<Footer links={[{ label: "Help", href: "#help" }]}>My site</Footer>',
+  ],
+  "Empty state": [
+    "Show this after a search or request finishes without results. Explain the next step and pass a button that lets the reader recover.",
+    '<EmptyState title="No results" action={<Button onClick={() => location.reload()}>Retry</Button>}>Check your connection.</EmptyState>',
+  ],
   Badge: [
     "Label a short status beside the item it describes. Keep the meaning in the text so it works without color.",
     "<Badge>Published</Badge>",
@@ -34,7 +76,99 @@ export function Live({ name }) {
   const [show, set] = useState(true),
     [n, change] = useState(3),
     [page, go] = useState(1);
+  const [section, setSection] = useState("Clubs");
+  const [query, setQuery] = useState("");
   switch (name) {
+    case "Search":
+      return (
+        <div className="sample-content">
+          <SearchField label="Search files" value={query} onChange={setQuery} />
+          <small role="status">
+            {["Project notes", "Brand assets", "Weekly review"]
+              .filter((item) =>
+                item.toLowerCase().includes(query.toLowerCase()),
+              )
+              .join(" · ") || "No files found"}
+          </small>
+        </div>
+      );
+    case "Navigation":
+      return (
+        <>
+          <Navigation
+            label="League"
+            values={["Clubs", "Table", "Stats"]}
+            value={section}
+            onChange={setSection}
+          />
+          <p className="forma-fade" key={section}>
+            {
+              {
+                Clubs: "Oakridge FC · Harbor League",
+                Table: "1. Oakridge FC · 32 points",
+                Stats: "10 wins · 2 draws · 2 losses",
+              }[section]
+            }
+          </p>
+        </>
+      );
+    case "Loading":
+      return (
+        <div className="row wrap">
+          {["sm", "md", "lg"].map((size) => (
+            <Loading
+              key={size}
+              size={size}
+              label={
+                { sm: "Saving", md: "Loading scores", lg: "Syncing notes" }[
+                  size
+                ]
+              }
+            />
+          ))}
+        </div>
+      );
+    case "Skeleton":
+      return (
+        <div className="sample-content">
+          <Loading label="Loading notes" size="sm" />
+          <Skeleton lines={3} />
+        </div>
+      );
+    case "Footer":
+      return (
+        <Footer
+          links={[
+            { label: "Guide", href: "#getting-started" },
+            { label: "Install", href: "#installation" },
+          ]}
+        >
+          Forma Studio
+        </Footer>
+      );
+    case "Breadcrumbs":
+      return (
+        <Breadcrumbs
+          items={[
+            { label: "Docs", href: "#getting-started" },
+            { label: "Buttons", href: "#buttons" },
+          ]}
+          current="Breadcrumbs"
+        />
+      );
+    case "Empty state":
+      return show ? (
+        <EmptyState
+          title="No matching clubs"
+          action={<Button onClick={() => set(false)}>Clear filters</Button>}
+        >
+          Try a different league or clear your filters.
+        </EmptyState>
+      ) : (
+        <div className="row between">
+          Oakridge FC <Button onClick={() => set(true)}>Apply filters</Button>
+        </div>
+      );
     case "Badge":
       return (
         <div className="row">

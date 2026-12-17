@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from "react";
-import { Check, Copy, RotateCcw, BookOpen, ChevronDown } from "lucide-react";
-import { Button, Segments } from "../../kit/ui.jsx";
+import { Icon, Button, Segments } from "../../kit/ui.jsx";
 import { Dropdown } from "../../kit/dropdown.jsx";
 import { revealOnEntry } from "../../kit/motion.js";
 
+import { Icons } from "./icons.jsx";
+import { MotionExamples } from "./motion-examples.jsx";
+import { StorageGuide } from "./storage-guide.jsx";
 import { extra, Live } from "./reference.jsx";
-const kit = "https://anish-thapa4.github.io/Forma/kit/";
+import { kit, exampleCode, hasExample } from "./snippets.js";
 const Notification = React.createContext(() => {});
 const Current = React.createContext("");
 const groups = [
   ["Introduction", ["Getting started", "Installation"]],
-  ["Foundations", ["Design tokens", "Typography"]],
+  ["Foundations", ["Design tokens", "Typography", "Icons", "Local storage"]],
   [
     "Components",
     [
@@ -26,7 +28,14 @@ const groups = [
   ],
   [
     "Motion",
-    ["Entrances", "Staggered reveal", "Interactions", "Reduced motion"],
+    [
+      "Entrances",
+      "Transitions",
+      "Staggered reveal",
+      "Interactions",
+      "Action feedback",
+      "Reduced motion",
+    ],
   ],
 ];
 const slug = (s) => s.toLowerCase().replaceAll(" ", "-");
@@ -55,7 +64,11 @@ export function Code({ children, lang = "jsx" }) {
             setTimeout(() => set("Copy code"), 1600);
           }}
         >
-          {status === "Copied" ? <Check size={15} /> : <Copy size={15} />}
+          {status === "Copied" ? (
+            <Icon name="lucide:check" className="forma-confirm" size={15} />
+          ) : (
+            <Icon name="lucide:copy" size={15} />
+          )}
         </Button>
       </div>
       <pre>
@@ -65,12 +78,38 @@ export function Code({ children, lang = "jsx" }) {
   );
 }
 export function Example({ title, description, code, children }) {
+  const [format, setFormat] = useState("React / Next.js");
+  const browser = format === "HTML / JavaScript";
   if (React.useContext(Current) !== title) return null;
   return (
     <section className="example">
       <p>{description}</p>
       <div className="demo">{children}</div>
-      <Code>{code}</Code>
+      {hasExample(title) ? (
+        <>
+          <div className="code-choice">
+            <Segments
+              label="Code format"
+              values={["React / Next.js", "HTML / JavaScript"]}
+              value={format}
+              onChange={setFormat}
+            />
+            <a href="#installation">
+              Setup guide <Icon name="lucide:arrow-up-right" size={14} />
+            </a>
+          </div>
+          <small>
+            {browser
+              ? "Use a separate mount in your HTML. New controls require the updated kit to be deployed."
+              : "Save as Demo.jsx or Demo.tsx. In Vite you can omit the first “use client” line."}
+          </small>
+          <Code key={format} lang={browser ? "html" : "tsx"}>
+            {exampleCode(title, code, browser)}
+          </Code>
+        </>
+      ) : (
+        <Code>{code}</Code>
+      )}
     </section>
   );
 }
@@ -83,7 +122,7 @@ function Motions() {
   const name = effect.toLowerCase();
   const rerun = (fn) => (
     <Button aria-label="Replay animation" onClick={() => fn((n) => n + 1)}>
-      <RotateCcw size={14} />
+      <Icon name="lucide:rotate-ccw" size={14} />
       Replay
     </Button>
   );
@@ -102,7 +141,7 @@ function Motions() {
         />
         <div className="stage">
           <b key={effect + run} className={"motion-tile forma-" + name}>
-            <Check size={17} />
+            <Icon name="lucide:check" size={17} />
             Saved
           </b>
         </div>
@@ -112,7 +151,7 @@ function Motions() {
         title="Staggered reveal"
         description="Attach revealOnEntry to each new row. Visible items enter 24 ms apart, with a maximum delay of 192 ms. Stable keys keep existing rows still."
         code={
-          'import { revealOnEntry } from "./motion.js";\n\n{items.map(item => (\n  <div key={item.id} ref={revealOnEntry}>{item.name}</div>\n))}'
+          'import { revealOnEntry } from "@anish-thapa4/forma";\n\n{items.map(item => (\n  <div key={item.id} ref={revealOnEntry}>{item.name}</div>\n))}'
         }
       >
         <div key={batch} className="stage">
@@ -133,14 +172,14 @@ function Motions() {
       >
         <div className="row">
           <Button aria-expanded={fold} onClick={() => expand(!fold)}>
-            Details <ChevronDown size={15} />
+            Details <Icon name="lucide:chevron-down" size={15} />
           </Button>
           <Button
             variant="icon forma-spin-hover"
             aria-label="Reset details"
             onClick={() => expand(false)}
           >
-            <RotateCcw size={16} />
+            <Icon name="lucide:rotate-ccw" size={16} />
           </Button>
         </div>
         <div className="forma-fold" data-open={fold} inert={!fold}>
@@ -149,6 +188,7 @@ function Motions() {
           </div>
         </div>
       </Example>
+      <MotionExamples title={current} Code={Code} />
       {current === "Reduced motion" && (
         <>
           <p>
@@ -158,7 +198,7 @@ function Motions() {
           </p>
           <Code lang="js">
             {
-              'import { reducedMotion } from "./motion.js";\n\nif (!reducedMotion()) playAnimation();'
+              'import { reducedMotion } from "@anish-thapa4/forma";\n\nif (!reducedMotion()) playAnimation();'
             }
           </Code>
         </>
@@ -189,8 +229,8 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
       <div className="doc-index">
         {search}
         <Button aria-expanded={menu} onClick={() => toggle(!menu)}>
-          <BookOpen size={16} />
-          Browse docs <ChevronDown size={15} />
+          <Icon name="lucide:book-open" size={16} />
+          Browse docs <Icon name="lucide:chevron-down" size={15} />
         </Button>
         <nav aria-label="Documentation" data-open={menu}>
           {groups.map(([name, links]) => (
@@ -223,24 +263,32 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
                 </p>
                 <p>
                   Try the examples below. Use the gear to change the theme, then
-                  open Layouts to see the same choices in Arena, Folio and
+                  open Example to see the same choices in Arena, Folio and
                   DriveOnGo.
                 </p>
               </>
             )}
             {title === "Installation" && (
               <>
-                <h2>Use Forma from GitHub Pages</h2>
-                <p>
-                  Load the shared styles and components from anish-thapa4/Forma.
-                  Updates arrive when the GitHub Pages workflow publishes a new
-                  build.
+                <p className="intro">
+                  Use the hosted kit for standalone widgets or install the React
+                  package for an existing app. Both include the same components
+                  and motion styles.
                 </p>
-                <h3>Plain HTML</h3>
+                <h2>HTML / JavaScript</h2>
+                <h3>1. Load the stylesheet</h3>
                 <p>
-                  Put the stylesheet in the head and the remaining lines in the
-                  body. The module includes React and the default theme. Each
-                  mount only replaces the contents of its target.
+                  In index.html, add the link below inside the head before your
+                  app styles. This is enough for CSS classes like card, field
+                  and forma-page. Forma adds global typography and a Tailwind
+                  reset, so check your existing theme.
+                </p>
+                <h3>2. Mount an interactive control</h3>
+                <p>
+                  Put the div and script in the body outside any existing React
+                  root. The hosted module includes React and applies the default
+                  theme. Give each widget a unique container. For controls that
+                  share React state with your app, use the package below.
                 </p>
                 <Code lang="html">{`<link rel="stylesheet" href="${kit}forma.css">
 
@@ -254,43 +302,96 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
     onClick: () => root.render(h("p", null, "Welcome to Forma!"))
   }, "Get started"));
 </script>`}</Code>
+                <h3>3. Check the build</h3>
                 <p>
-                  For styles alone, keep the link and use classes such as btn
-                  primary or card. Forma includes global typography and a
-                  Tailwind reset. Check existing pages for styling changes.
-                  Hosted URLs follow the latest deployment.
+                  Run npm run build in Forma. Look for dist/kit/forma.js and
+                  dist/kit/forma.css. The lowercase filenames matter. To test
+                  unpublished changes, run npm run preview and replace the
+                  hosted base URL with your local preview URL plus /kit/. Hosted
+                  sites receive updates after the Pages deployment.
                 </p>
-                <h2>Local React integration</h2>
+                <h2>React / Next.js</h2>
+                <h3>1. Pack Forma locally</h3>
                 <p>
-                  For an existing React tree, share the app’s React runtime with
-                  the components. The hosted module runs its own React root.
+                  Use React and React DOM 19. JavaScript works without
+                  TypeScript. For typed projects use TypeScript 5.4 or newer. In
+                  the Forma folder, run the following commands. Packing builds
+                  and checks the library without publishing it.
                 </p>
+                <Code lang="sh">{"npm ci\nnpm pack"}</Code>
+                <h3>2. Install in your app</h3>
                 <p>
-                  Use React 19 and Tailwind CSS 4. Copy src/kit into your
-                  project as forma, including the components folder. Import the
-                  stylesheet once at your app entry point.
+                  From your project root, copy the archive into a vendor folder
+                  and install it. Adjust the source path if Forma lives
+                  elsewhere. Keep the archive with your project so CI can
+                  install it too.
                 </p>
-                <Code lang="files">
-                  {
-                    "forma/\n  components/     (all JSX and CSS folders)\n  forma.css       base.css       motion.css     motion.js\n  appearance.js   action.jsx     ui.jsx     dropdown.jsx"
-                  }
+                <Code lang="sh">{`mkdir -p vendor
+cp ~/Downloads/Forma/anish-thapa4-forma-0.1.0.tgz vendor/
+npm install ./vendor/anish-thapa4-forma-0.1.0.tgz`}</Code>
+                <h3>3. Choose your app entry point</h3>
+                <p>
+                  <strong>React with Vite</strong> — In src/main.jsx or
+                  src/main.tsx, add the following line before your app CSS. Keep
+                  your existing createRoot call. The package shares your app’s
+                  React runtime.
+                </p>
+                <Code lang="js">
+                  {'import "@anish-thapa4/forma/styles.css";'}
                 </Code>
-                <Code lang="sh">
-                  {
-                    "npm install lucide-react @fontsource-variable/instrument-sans \\\n  @fontsource-variable/bricolage-grotesque @fontsource-variable/inter \\\n  @fontsource-variable/manrope @fontsource-variable/dm-sans \\\n  @fontsource-variable/source-serif-4"
-                  }
-                </Code>
                 <p>
-                  Apply saved preferences before rendering in the browser. The
-                  following examples use imports relative to the Forma
-                  directory.
+                  <strong>Next.js</strong> — Import the same stylesheet once in
+                  app/layout.tsx or pages/_app.tsx. Keep the “use client”
+                  directive at the top of interactive component files in the App
+                  Router.
                 </p>
-                <Code>
-                  {
-                    'import React, { useState } from "react";\nimport "./forma.css";\nimport { apply, load } from "./appearance.js";\nimport { Button, Checkbox, Radio, Toggle, Segments, Dialog } from "./ui.jsx";\nimport { Dropdown } from "./dropdown.jsx";\n\napply(load("my-app:appearance"));\n\nexport function Welcome() {\n  return <Button variant="primary">Get started</Button>;\n}'
-                  }
-                </Code>
+                <h3>4. Try it in React with Vite</h3>
+                <p>
+                  Save this as src/SyncSetting.jsx or src/SyncSetting.tsx. It
+                  works in either language. For Next.js, add{" "}
+                  <code>"use client";</code> above the imports.
+                </p>
+                <Code lang="jsx">{`import { useState } from "react";
+import { Toggle } from "@anish-thapa4/forma";
+
+export default function SyncSetting() {
+  const [sync, setSync] = useState(true);
+  return (
+    <label>
+      Auto sync
+      <Toggle label="Auto sync" value={sync} onChange={setSync} />
+    </label>
+  );
+}`}</Code>
+                <p>
+                  In src/App.jsx or src/App.tsx, import the component and render
+                  it inside your existing page. Here’s a minimal example.
+                </p>
+                <Code lang="jsx">{`import SyncSetting from "./SyncSetting";
+
+export default function App() {
+  return <SyncSetting />;
+}`}</Code>
+                <p>
+                  Run <code>npm run dev</code> and click the toggle. See{" "}
+                  <a className="underline" href="#local-storage">
+                    Local storage
+                  </a>{" "}
+                  to remember the setting across visits. The package includes
+                  fonts and motion, so leave the hosted script out of the app.
+                </p>
+                <h3>5. Test and update</h3>
+                <p>
+                  Run npm run build in your app. To update, bump Forma’s version
+                  with npm version patch --no-git-tag-version, run npm pack
+                  again, then copy and install the new filename. The local
+                  package stays on your chosen version until you reinstall it.
+                </p>
               </>
+            )}
+            {title === "Icons" && <Icons {...{ Code, kit, toast, picker }} />}
+            {title === "Local storage" && (
+              <StorageGuide Code={Code} kit={kit} />
             )}
             {title === "Design tokens" && (
               <>
@@ -325,12 +426,7 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
               <Example
                 title={title}
                 description={extra[title][0]}
-                code={
-                  "import { " +
-                  title +
-                  ' } from "./ui.jsx";\n\n' +
-                  extra[title][1]
-                }
+                code={extra[title][1]}
               >
                 <Live name={title} />
               </Example>
@@ -359,7 +455,9 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
                 {["Installation", "Design tokens", "Buttons", "Entrances"].map(
                   (v, i) => (
                     <a key={v} href={"#" + slug(v)}>
-                      <b>{v} ↗</b>
+                      <b>
+                        {v} <Icon name="lucide:arrow-up-right" size={15} />
+                      </b>
                       <small>
                         {
                           [
@@ -380,7 +478,17 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
                 (i) =>
                   pages[i] && (
                     <a key={i} href={"#" + pages[i].id}>
-                      <small>{i < index ? "← Previous" : "Next →"}</small>
+                      <small>
+                        {i < index ? (
+                          <>
+                            <Icon name="lucide:arrow-left" size={14} /> Previous
+                          </>
+                        ) : (
+                          <>
+                            Next <Icon name="lucide:arrow-right" size={14} />
+                          </>
+                        )}
+                      </small>
                       {pages[i].title}
                     </a>
                   ),

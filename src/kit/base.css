@@ -196,7 +196,7 @@ dialog {
   min-height: 40px;
 }
 
-/* NotesOnGo text field. */
+/* Text fields. */
 input.field,
 textarea.field {
   caret-color: var(--accent);

@@ -1,14 +1,19 @@
+import { previewSession } from "../storage.js";
 import {
+  Icon,
   Badge as StatusBadge,
   Progress,
   Accordion,
   Pagination,
+  Button,
+  Navigation,
+  EmptyState,
+  SearchField,
 } from "../../kit/ui.jsx";
 import React, { useState } from "react";
-import { Trophy, Search, Star, ChevronDown } from "lucide-react";
 import { PreviewHeader } from "./preview.jsx";
+import { revealOnEntry } from "../../kit/motion.js";
 import { Action } from "../../kit/action.jsx";
-import { Button, Segments } from "../../kit/ui.jsx";
 import { Dropdown } from "../../kit/dropdown.jsx";
 
 const names = ["Harbor League", "Summit League", "Grove League"];
@@ -77,24 +82,25 @@ function Badge({ team }) {
     </span>
   );
 }
-export function Arena({ picker, report, home }) {
-  const [number, setNumber] = useState(1),
+export function Arena({ picker, report, home, toast }) {
+  const [{ number, transition }, paginate] = useState({
+      number: 1,
+      transition: "",
+    }),
     [page, go] = useState("Standing"),
     [league, select] = useState(names[0]),
     [query, search] = useState(""),
     [open, expand] = useState(null);
-  const [follow, set] = useState(() => {
-    try {
-      return Number.parseInt(localStorage.getItem("forma:arena:club"), 10);
-    } catch {
-      return null;
-    }
-  });
+  const [follow, set] = useState(() => previewSession.read("club", null));
+  React.useEffect(
+    () =>
+      previewSession.subscribe(() => set(previewSession.read("club", null))),
+    [],
+  );
   function track(id) {
     set(id);
-    try {
-      localStorage.setItem("forma:arena:club", String(id));
-    } catch {}
+    if (!previewSession.save("club", id))
+      toast("Club preference kept in this tab only");
   }
   const team = leagues.flat().find((t) => t.id === follow);
   const table = leagues[names.indexOf(league)];
@@ -104,21 +110,24 @@ export function Arena({ picker, report, home }) {
   const summary = (t) => t.w + " wins · " + t.d + " draws · " + t.l + " losses";
   return (
     <div className="drive arena forma-page">
-      <PreviewHeader name="Arena" icon={<Trophy size={21} />}>
-        <Segments
+      <PreviewHeader
+        name="Arena"
+        icon={<Icon name="lucide:trophy" size={21} />}
+      >
+        <Navigation
           label="Arena pages"
           values={["Clubs", "Standing", "Stats"]}
           value={page}
           onChange={(p) => {
             go(p);
             search("");
-            setNumber(1);
+            paginate({ number: 1, transition: "" });
           }}
         />
         {home}
       </PreviewHeader>
       {page === "Clubs" ? (
-        <section className="card my-team">
+        <section className="card my-team forma-fade">
           {team ? (
             <>
               <div className="row">
@@ -146,11 +155,17 @@ export function Arena({ picker, report, home }) {
               </div>
             </>
           ) : (
-            <>
-              <h3>Choose your club</h3>
-              <p>Expand a team in the standings to follow its season.</p>
-              <Button onClick={() => go("Standing")}>Browse teams</Button>
-            </>
+            <EmptyState
+              title="Choose your club"
+              icon={<Icon name="lucide:star" size={22} />}
+              action={
+                <Button variant="primary" onClick={() => go("Standing")}>
+                  Browse teams
+                </Button>
+              }
+            >
+              Open a team in the standings to follow its season.
+            </EmptyState>
           )}
         </section>
       ) : (
@@ -164,28 +179,34 @@ export function Arena({ picker, report, home }) {
               onChange={(v) => {
                 select(v);
                 search("");
-                setNumber(1);
+                paginate({ number: 1, transition: "" });
                 expand(null);
               }}
             />
-            <div className="search">
-              <Search size={16} />
-              <input
-                className="field"
-                type="search"
-                aria-label="Search clubs"
-                placeholder="Search clubs"
-                value={query}
-                onChange={(e) => {
-                  search(e.target.value);
-                  setNumber(1);
-                  expand(null);
-                }}
-              />
-            </div>
+            <SearchField
+              label="Search clubs"
+              value={query}
+              onChange={(next) => {
+                search(next);
+                paginate({ number: 1, transition: "" });
+                expand(null);
+              }}
+            />
           </div>
-          <small>Fictional season · 15 teams · 14 games each</small>
-          {page === "Stats" ? (
+          <small aria-live="polite">
+            {query.trim()
+              ? rows.length + " of " + table.length + " clubs in " + league
+              : "Fictional season · 15 teams · 14 games each"}
+          </small>
+          {!rows.length ? (
+            <EmptyState
+              title="No matching clubs"
+              icon={<Icon name="lucide:search" size={22} />}
+              action={<Button onClick={() => search("")}>Clear search</Button>}
+            >
+              Search for another club in {league} or switch leagues.
+            </EmptyState>
+          ) : page === "Stats" ? (
             <div className="directory">
               {[
                 ["Most goals", "gf"],
@@ -193,7 +214,11 @@ export function Arena({ picker, report, home }) {
                 ["Most wins", "w"],
                 ["Goal difference", "gd"],
               ].map(([label, k]) => (
-                <section className="card league-stats" key={k}>
+                <section
+                  className="card league-stats"
+                  key={k}
+                  ref={revealOnEntry}
+                >
                   <h3>{label}</h3>
                   {[...rows]
                     .sort((a, b) => (k === "ga" ? a[k] - b[k] : b[k] - a[k]))
@@ -209,7 +234,7 @@ export function Arena({ picker, report, home }) {
               ))}
             </div>
           ) : (
-            <section className="card ranking">
+            <section key={number} className={"card ranking " + transition}>
               <div className="arena-line column-labels">
                 <span>#</span>
                 <span>Club</span>
@@ -238,7 +263,12 @@ export function Arena({ picker, report, home }) {
                       <Badge team={t} />
                       {t.name}
                       {follow === t.id && (
-                        <Star size={13} fill="currentColor" />
+                        <Icon
+                          name="lucide:star"
+                          size={13}
+                          filled
+                          className="forma-confirm"
+                        />
                       )}
                     </span>
                     {[t.w, t.d, t.l, t.gd].map((v, i) => (
@@ -254,7 +284,11 @@ export function Arena({ picker, report, home }) {
                       ))}
                     </span>
                     <b>{t.pts}</b>
-                    <ChevronDown size={15} className="forma-chevron" />
+                    <Icon
+                      name="lucide:chevron-down"
+                      size={15}
+                      className="forma-chevron"
+                    />
                   </Action>
                   {open === t.id && (
                     <div className="club-detail forma-focus">
@@ -285,7 +319,10 @@ export function Arena({ picker, report, home }) {
                   page={number}
                   total={Math.ceil(rows.length / 5)}
                   onChange={(n) => {
-                    setNumber(n);
+                    paginate({
+                      number: n,
+                      transition: n > number ? "forma-forward" : "forma-back",
+                    });
                     expand(null);
                   }}
                 />
@@ -306,7 +343,6 @@ export function Arena({ picker, report, home }) {
               />
             </div>
           )}
-          {!rows.length && <p>No matching clubs</p>}
         </>
       )}
     </div>

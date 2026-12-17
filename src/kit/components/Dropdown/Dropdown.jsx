@@ -2,7 +2,7 @@
 
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, ChevronsUpDown } from "lucide-react";
+import { Icon } from "../Icon/Icon.jsx";
 import { Action } from "../Action/Action.jsx";
 import { Dialog } from "../Dialog/Dialog.jsx";
 
@@ -145,7 +145,7 @@ export function Dropdown({
             </span>
             {v === value && (
               <span className="picker-check">
-                <Check size={15} strokeWidth={2.5} />
+                <Icon name="lucide:check" size={15} />
               </span>
             )}
           </Action>
@@ -175,10 +175,10 @@ export function Dropdown({
         <span>{value}</span>
         {sheet ? (
           <span className="picker-icon">
-            <ChevronsUpDown size={16} />
+            <Icon name="lucide:chevrons-up-down" size={16} />
           </span>
         ) : (
-          <ChevronDown size={16} />
+          <Icon name="lucide:chevron-down" size={16} />
         )}
       </Action>
       {open &&
