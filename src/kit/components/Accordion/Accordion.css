@@ -1,20 +1,21 @@
-.forma-accordion summary {
+.forma-accordion > div > button {
   display: flex;
+  width: 100%;
+  text-align: left;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   cursor: pointer;
   padding: 14px 0;
-  list-style: none;
   font-weight: 600;
 }
-.forma-accordion details + details {
+.forma-accordion > div + div {
   border-top: 1px solid var(--line);
 }
-.forma-accordion details > div {
+.forma-accordion-content {
   padding-bottom: 16px;
   color: var(--muted);
 }
-.forma-accordion details[open] svg {
+.forma-accordion > div > button[aria-expanded="true"] .forma-chevron {
   transform: rotate(180deg);
 }

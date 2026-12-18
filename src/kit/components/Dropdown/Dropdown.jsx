@@ -66,6 +66,7 @@ export function Dropdown({
   onChange,
   variant = "Compact menu",
   descriptions = {},
+  shortTooltip = false,
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
@@ -132,7 +133,7 @@ export function Dropdown({
             aria-label={v}
             aria-selected={v === value}
             tabIndex={v === value ? 0 : -1}
-            tooltip={"Select " + v}
+            tooltip={shortTooltip ? v : "Select " + v}
             tooltipSide="side"
             onClick={() => {
               onChange(v);
@@ -160,7 +161,7 @@ export function Dropdown({
         ref={trigger}
         className="field picker-trigger"
         aria-label={label + ", " + value}
-        tooltip={"Choose " + label.toLowerCase()}
+        tooltip={shortTooltip ? value : "Choose " + label.toLowerCase()}
         aria-expanded={open}
         aria-haspopup={sheet ? "dialog" : "listbox"}
         aria-controls={open ? id : undefined}

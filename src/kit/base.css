@@ -257,7 +257,7 @@ textarea.field {
   box-shadow: 0 0 0 4px var(--tint);
 }
 .forma-choice:checked {
-  color: white;
+  color: var(--accent-ink);
   background: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 65%, var(--ink));
 }

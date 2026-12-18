@@ -1,9 +1,9 @@
 export const accents = {
   purple: "#c4b5fd",
-  blue: "#3b82f6",
+  blue: "#2563eb",
   green: "#22c55e",
   orange: "#f97316",
-  red: "#ef4444",
+  red: "#dc2626",
   mono: "var(--ink)",
 };
 export const fonts = [
@@ -56,6 +56,25 @@ export function load(key) {
     return defaults;
   }
 }
+// Compare the contrast of white and near-black against the actual fill.
+// Mono follows the current theme and can change without a new preference.
+function accentInk(hex) {
+  if (hex === accents.mono) return "var(--surface)";
+  const [r, g, b] = hex
+    .slice(1)
+    .match(/../g)
+    .map((pair) => {
+      const channel = parseInt(pair, 16) / 255;
+      return channel <= 0.04045
+        ? channel / 12.92
+        : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  const darkContrast = (luminance + 0.05) / 0.05278;
+  return whiteContrast > darkContrast ? "#ffffff" : "#09090b";
+}
+
 export function apply(a) {
   const root = document.documentElement;
   Object.assign(root.dataset, {
@@ -74,9 +93,7 @@ export function apply(a) {
       "--" + role + "-face",
       '"' + a[role + "Font"] + ' Variable"',
     );
-  root.style.setProperty("--accent", accents[a.accent]);
-  root.style.setProperty(
-    "--accent-ink",
-    a.accent === "mono" ? "var(--surface)" : "#09090b",
-  );
+  const fill = accents[a.accent] ?? accents.purple;
+  root.style.setProperty("--accent", fill);
+  root.style.setProperty("--accent-ink", accentInk(fill));
 }

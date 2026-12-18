@@ -13,6 +13,7 @@ export function SelectionGroup({
   icons = [],
   navigation = false,
   sticky = false,
+  shortTooltip = false,
 }) {
   const [compact, setCompact] = React.useState(false);
   const group = useIndicator(compact ? null : value);
@@ -76,9 +77,11 @@ export function SelectionGroup({
             type="button"
             className={navigation ? "btn" : undefined}
             tooltip={
-              navigation
-                ? "View " + v
-                : label + " · " + v[0].toUpperCase() + v.slice(1)
+              shortTooltip
+                ? v
+                : navigation
+                  ? "View " + v
+                  : label + " · " + v[0].toUpperCase() + v.slice(1)
             }
             aria-current={navigation && v === value ? "page" : undefined}
             aria-pressed={navigation ? undefined : v === value}

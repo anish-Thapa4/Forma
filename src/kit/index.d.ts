@@ -17,6 +17,7 @@ export function Checkbox(
 ): ReactElement;
 export function Radio(props: ComponentPropsWithoutRef<"input">): ReactElement;
 export interface ToggleProps {
+  shortTooltip?: boolean;
   label: string;
   value: boolean;
   onChange: (value: boolean) => void;
@@ -24,6 +25,7 @@ export interface ToggleProps {
 }
 export function Toggle(props: ToggleProps): ReactElement;
 export interface ChoiceProps<T extends string = string> {
+  shortTooltip?: boolean;
   label: string;
   values: readonly T[];
   value: T;

@@ -3,7 +3,13 @@
 import React from "react";
 import { Action } from "../Action/Action.jsx";
 
-export function Toggle({ label, value, onChange, size = "md" }) {
+export function Toggle({
+  label,
+  value,
+  onChange,
+  shortTooltip = false,
+  size = "md",
+}) {
   return (
     <Action
       className="switch"
@@ -11,7 +17,11 @@ export function Toggle({ label, value, onChange, size = "md" }) {
       data-size={size}
       aria-label={label}
       aria-checked={value}
-      tooltip={(value ? "Turn off " : "Turn on ") + label.toLowerCase()}
+      tooltip={
+        shortTooltip
+          ? label
+          : (value ? "Turn off " : "Turn on ") + label.toLowerCase()
+      }
       onClick={() => onChange(!value)}
     >
       <span className="toggle-track forma-surface" aria-hidden="true">
