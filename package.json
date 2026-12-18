@@ -1,0 +1,34 @@
+{
+  "name": "@anish-thapa4/forma",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Forma UI components and motion for React",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anish-thapa4/Forma.git"
+  },
+  "homepage": "https://anish-thapa4.github.io/Forma/",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    },
+    "./styles.css": {
+      "types": "./lib/styles.d.ts",
+      "default": "./lib/styles.css"
+    }
+  },
+  "files": [
+    "lib"
+  ],
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}
