@@ -93,6 +93,7 @@ export function Action({
     <>
       <button
         type="button"
+        data-forma-action=""
         {...props}
         aria-describedby={
           visible

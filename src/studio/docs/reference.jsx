@@ -28,8 +28,8 @@ export const extra = {
     'const [query, setQuery] = useState("");\n\n<SearchField label="Search files" value={query} onChange={setQuery} />',
   ],
   Navigation: [
-    "Give each page a unique label. Keep the selected page in state and render its content below the navigation. Use sticky on a top-level bar to collapse it on scroll.",
-    'const [page, setPage] = useState("Clubs");\n\n<Navigation label="League" values={["Clubs", "Table", "Stats"]} value={page} onChange={setPage} />\n<p>{page}</p>',
+    "Give each page a unique label. Keep the selected page in state and render its content below the navigation. Scroll down inside the example to collapse the navbar. Tap the current page or scroll up to expand it. Swipe across the bar to change pages.",
+    'const [page, setPage] = useState("Clubs");\n\n<Navigation sticky label="League" values={["Clubs", "Table", "Stats"]} value={page} onChange={setPage} />\n<p>{page}</p>',
   ],
   Loading: [
     "Render the status while a request is pending. Name the task in label and replace the spinner with data or an error when it finishes. Use Progress when the total is known.",
@@ -76,6 +76,7 @@ export function Live({ name }) {
   const [show, set] = useState(true),
     [n, change] = useState(3),
     [page, go] = useState(1);
+  const region = React.useRef(null);
   const [section, setSection] = useState("Clubs");
   const [query, setQuery] = useState("");
   switch (name) {
@@ -94,8 +95,16 @@ export function Live({ name }) {
       );
     case "Navigation":
       return (
-        <>
+        <div
+          className="nav-scroll"
+          role="region"
+          aria-label="Navbar preview"
+          ref={region}
+          tabIndex={0}
+        >
           <Navigation
+            sticky
+            scrollRef={region}
             label="League"
             values={["Clubs", "Table", "Stats"]}
             value={section}
@@ -110,7 +119,30 @@ export function Live({ name }) {
               }[section]
             }
           </p>
-        </>
+          {[
+            "Oakridge FC",
+            "Harbor United",
+            "Westfield",
+            "Grove City",
+            "Summit FC",
+            "Eastgate",
+            "Atlas",
+            "Seaside",
+          ].map((club, i) => (
+            <div key={club} className="row between">
+              <b>
+                {i + 1} · {club}
+              </b>
+              <small>
+                {section === "Clubs"
+                  ? "Harbor League"
+                  : section === "Table"
+                    ? 32 - i * 2 + " pts"
+                    : 10 - i + " wins"}
+              </small>
+            </div>
+          ))}
+        </div>
       );
     case "Loading":
       return (

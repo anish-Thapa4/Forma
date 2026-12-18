@@ -6,6 +6,8 @@
 @import "@fontsource-variable/dm-sans";
 @import "@fontsource-variable/inter";
 @import "./base.css";
+@import "./components/Reading.css";
+@import "./components/Slider/Slider.css";
 @import "./components/Button/Button.css";
 @import "./components/SelectionGroup/SelectionGroup.css";
 @import "./components/Navigation/Navigation.css";
@@ -75,6 +77,9 @@
 @keyframes forma-slide {
   from {
     transform: translateX(var(--forma-x)) scaleX(var(--forma-ratio));
+  }
+  48% {
+    transform: translateX(calc(var(--forma-x) * 0.45)) scaleX(1.18);
   }
   to {
     transform: none;
@@ -167,6 +172,7 @@
     .forma-indicator[data-slide="true"] {
       animation: forma-slide 280ms cubic-bezier(0.19, 0.92, 0.24, 1.04);
     }
+    [data-forma-action],
     .forma-track > button,
     .forma-press {
       transition:
@@ -175,17 +181,28 @@
         color 180ms,
         border-color 180ms;
     }
+    [data-forma-action]:enabled:active,
     .forma-track > button:enabled:active,
     .forma-press:enabled:active {
       transition-duration: 80ms;
-      scale: 0.96;
+      scale: var(--perch-press, 0.96);
     }
     .forma-surface {
       transition:
         background-color 200ms,
         border-color 200ms;
     }
-    .toggle-thumb,
+    .toggle-thumb {
+      transition:
+        transform 280ms var(--forma-spring),
+        scale 220ms var(--forma-spring);
+    }
+    .switch:active .toggle-thumb {
+      scale: var(--perch-stretch, 1.2) 1;
+    }
+    .forma-choice:enabled:active {
+      scale: var(--perch-press, 0.96);
+    }
     .forma-chevron {
       transition: transform 280ms var(--forma-settle);
     }
@@ -368,5 +385,83 @@
     .forma-ring {
       animation: forma-ring var(--forma-duration, 580ms) ease-out;
     }
+  }
+}
+
+[data-design="Frosted"]
+  :is(
+    .panel,
+    .card,
+    .forma-nav,
+    .forma-tools,
+    .forma-menu,
+    dialog.forma-dialog
+  ) {
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  backdrop-filter: blur(24px) saturate(135%);
+  border-color: color-mix(in srgb, var(--ink) 15%, transparent);
+  color: var(--ink);
+  --muted: color-mix(in srgb, var(--ink) 82%, var(--surface));
+}
+@supports not (backdrop-filter: blur(1px)) {
+  [data-design="Frosted"]
+    :is(
+      .panel,
+      .card,
+      .forma-nav,
+      .forma-tools,
+      .forma-menu,
+      dialog.forma-dialog
+    ) {
+    background: var(--surface);
+  }
+}
+@media (prefers-reduced-transparency: reduce),
+  (prefers-contrast: more),
+  (forced-colors: active) {
+  [data-design="Frosted"]
+    :is(
+      .panel,
+      .card,
+      .forma-nav,
+      .forma-tools,
+      .forma-menu,
+      dialog.forma-dialog
+    ) {
+    background: var(--surface);
+    backdrop-filter: none;
+    border-color: var(--edge);
+  }
+}
+.forma-nav {
+  touch-action: pan-y pinch-zoom;
+}
+.forma-nav[data-sticky] {
+  top: calc(10px + env(safe-area-inset-top));
+}
+@media (width<800px) {
+  .forma-dialog-title {
+    position: relative;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    padding-top: 12px;
+  }
+  .forma-dialog-title:before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 4px;
+    border-radius: 8px;
+    background: var(--edge);
+  }
+  .forma-search input {
+    font-size: 16px;
+  }
+  .forma-search-clear {
+    width: 44px;
+    height: 44px;
   }
 }

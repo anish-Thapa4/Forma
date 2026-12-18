@@ -6,3 +6,5 @@ dist/
 
 lib/
 *.tgz
+
+/MAINTENANCE.local.md

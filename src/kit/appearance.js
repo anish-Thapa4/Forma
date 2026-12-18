@@ -56,10 +56,8 @@ export function load(key) {
     return defaults;
   }
 }
-// Compare the contrast of white and near-black against the actual fill.
-// Mono follows the current theme and can change without a new preference.
-function accentInk(hex) {
-  if (hex === accents.mono) return "var(--surface)";
+// Relative luminance in linear sRGB, including the actual near-black text color.
+function luminance(hex) {
   const [r, g, b] = hex
     .slice(1)
     .match(/../g)
@@ -69,10 +67,18 @@ function accentInk(hex) {
         ? channel / 12.92
         : ((channel + 0.055) / 1.055) ** 2.4;
     });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  const whiteContrast = 1.05 / (luminance + 0.05);
-  const darkContrast = (luminance + 0.05) / 0.05278;
-  return whiteContrast > darkContrast ? "#ffffff" : "#09090b";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function accentInk(fill) {
+  if (fill === accents.mono) return "var(--surface)";
+  const background = luminance(fill) + 0.05;
+  const contrast = (text) => {
+    const foreground = luminance(text) + 0.05;
+    return Math.max(foreground, background) / Math.min(foreground, background);
+  };
+  const dark = "#09090b";
+  return contrast("#ffffff") > contrast(dark) ? "#ffffff" : dark;
 }
 
 export function apply(a) {
@@ -96,4 +102,8 @@ export function apply(a) {
   const fill = accents[a.accent] ?? accents.purple;
   root.style.setProperty("--accent", fill);
   root.style.setProperty("--accent-ink", accentInk(fill));
+  root.style.setProperty(
+    "--accent-thumb",
+    fill === accents.purple ? "#ffffff" : "var(--accent-ink)",
+  );
 }

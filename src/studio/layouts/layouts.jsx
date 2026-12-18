@@ -1,3 +1,4 @@
+import { Reader } from "./reader.jsx";
 import { previewSession, directoryStore, noteStore } from "../storage.js";
 import {
   Icon,
@@ -226,6 +227,18 @@ const shared = [
 ];
 const motion = ["Entrances", "Interactions", "Action feedback"];
 const inventories = {
+  Reader: [
+    "Field notes",
+    "AppShell",
+    "ArticleHeader",
+    "ReadingToolbar",
+    "ReadingProgress",
+    "TableOfContents",
+    "InlineTerm",
+    "PullQuote",
+    "ChapterPager",
+    "Quiz",
+  ],
   Dashboard: [
     "Arena",
     ...shared,
@@ -331,7 +344,7 @@ export function Layouts({ picker, toast, draft, lastLayout }) {
       <div className="layout-bar row">
         <Segments
           label="Layout"
-          values={["Dashboard", "Workspace", "Directory"]}
+          values={["Dashboard", "Workspace", "Directory", "Reader"]}
           value={layout}
           onChange={launch}
         />
@@ -355,7 +368,9 @@ export function Layouts({ picker, toast, draft, lastLayout }) {
         </nav>
       </details>
       <div className="layout-preview" key={layout}>
-        {layout === "Dashboard" ? (
+        {layout === "Reader" ? (
+          <Reader />
+        ) : layout === "Dashboard" ? (
           <Arena {...{ picker, report, home, toast }} />
         ) : layout === "Workspace" ? (
           <React.Suspense

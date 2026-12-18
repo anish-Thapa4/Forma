@@ -16,7 +16,7 @@
   --muted: #52525b;
   --line: #e4e4e7;
   --active: #27272a;
-  --on-active: white;
+  --on-active: #ffffff;
   --soft: #ededee;
   --shadow: 0 1px 2px #00000006, 0 9px 22px #0000000c;
 }
@@ -99,6 +99,8 @@
   --pill: 999px;
   --accent: #c4b5fd;
   --accent-ink: #09090b;
+  --accent-thumb: #fff;
+  --thumb-shadow: 0 1px 3px #0002, 0 1px 2px #0001, 0 0 0 1px #00000008;
   --heading-face: "Bricolage Grotesque Variable";
   --body-face: "Instrument Sans Variable";
   --tint: color-mix(in srgb, var(--accent) 35%, var(--surface));
@@ -214,6 +216,14 @@ textarea.field {
   outline-color: color-mix(in srgb, var(--accent) 40%, var(--ink));
 }
 @media (pointer: coarse) {
+  .btn.icon {
+    min-width: 44px;
+  }
+  label:has(.forma-choice) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
   .field {
     min-height: 44px;
   }

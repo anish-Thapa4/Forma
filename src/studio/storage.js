@@ -83,7 +83,6 @@ export function readAppearance() {
   }
 }
 export function readPicker() {
-  return storage.read("picker") === "Picker sheet"
-    ? "Picker sheet"
-    : "Compact menu";
+  const style = storage.read("picker");
+  return ["Compact menu", "Picker sheet"].includes(style) ? style : "Automatic";
 }

@@ -36,6 +36,7 @@ export interface NavigationProps<
 > extends ChoiceProps<T> {
   icons?: readonly ReactNode[];
   sticky?: boolean;
+  scrollRef?: RefObject<HTMLElement | null>;
 }
 export function SelectionGroup<const T extends string>(
   props: NavigationProps<T> & { navigation?: boolean },
@@ -49,7 +50,7 @@ export function Segments<const T extends string>(
 export interface DropdownProps<
   T extends string = string,
 > extends ChoiceProps<T> {
-  variant?: "Compact menu" | "Picker sheet";
+  variant?: "Automatic" | "Compact menu" | "Picker sheet";
   descriptions?: Partial<Record<T, string>>;
 }
 export function Dropdown<const T extends string>(
@@ -62,7 +63,7 @@ export function Dialog(props: {
   children: ReactNode | ((dismiss: () => void) => ReactNode);
 }): ReactElement;
 export function AppShell(props: {
-  layout?: "dashboard" | "workspace" | "directory";
+  layout?: "dashboard" | "workspace" | "directory" | "reader";
   navigation?: ReactNode;
   children: ReactNode;
 }): ReactElement;
@@ -181,3 +182,79 @@ export interface IconProps {
   className?: string;
 }
 export function Icon(props: IconProps): ReactElement;
+
+export interface SliderProps {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  format?: (value: number) => string;
+  name?: string;
+  disabled?: boolean;
+}
+export function Slider(props: SliderProps): ReactElement;
+export function configurePerch(options?: { intensity?: number }): void;
+export function Card(props: {
+  children: ReactNode;
+  label?: string;
+  className?: string;
+  onMove?: (delta: { x: number; y: number }) => void;
+}): ReactElement;
+export function ProgressRing(props: {
+  label: string;
+  value: number;
+  max?: number;
+  size?: number;
+}): ReactElement;
+export function RoadmapChecklist(props: {
+  label: string;
+  items: readonly string[];
+  completed: readonly string[];
+  onChange: (completed: string[]) => void;
+}): ReactElement;
+export function TimelineScrubber(props: {
+  label: string;
+  events: readonly { label: string; content: ReactNode }[];
+  value: number;
+  onChange: (index: number) => void;
+}): ReactElement | null;
+export function Quiz(props: {
+  question: string;
+  choices: readonly string[];
+  answer: number;
+  explanation?: ReactNode;
+}): ReactElement;
+export function ArticleHeader(props: {
+  title: string;
+  eyebrow?: string;
+  byline?: string;
+}): ReactElement;
+export function ReadingToolbar(props: {
+  size: number;
+  onChange: (size: number) => void;
+}): ReactElement;
+export function ReadingProgress(props: {
+  target: RefObject<HTMLElement | null>;
+  label?: string;
+}): ReactElement;
+export function TableOfContents<const T extends string>(props: {
+  items: readonly T[];
+  value: NoInfer<T>;
+  onChange: (value: NoInfer<T>) => void;
+  label?: string;
+}): ReactElement;
+export function PullQuote(props: {
+  children: ReactNode;
+  source?: string;
+}): ReactElement;
+export function ChapterPager<const T extends string>(props: {
+  chapters: readonly T[];
+  value: NoInfer<T>;
+  onChange: (value: NoInfer<T>) => void;
+}): ReactElement;
+export function InlineTerm(props: {
+  term: string;
+  children: ReactNode;
+}): ReactElement;

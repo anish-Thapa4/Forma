@@ -5,25 +5,48 @@ import { revealOnEntry } from "../../kit/motion.js";
 
 import { Icons } from "./icons.jsx";
 import { MotionExamples } from "./motion-examples.jsx";
+import {
+  installCommand,
+  ProjectSetup,
+  PageLayouts,
+  LaunchGuide,
+} from "./setup.jsx";
 import { StorageGuide } from "./storage-guide.jsx";
+import { DeveloperFAQ } from "./faq.jsx";
+import { Arguments } from "./arguments.jsx";
+import { Themes, additions, Addition } from "./additions.jsx";
 import { extra, Live } from "./reference.jsx";
 import { kit, exampleCode, hasExample } from "./snippets.js";
 const Notification = React.createContext(() => {});
 const Current = React.createContext("");
 const groups = [
-  ["Introduction", ["Getting started", "Installation"]],
-  ["Foundations", ["Design tokens", "Typography", "Icons", "Local storage"]],
+  [
+    "Introduction",
+    [
+      "Getting started",
+      "Installation",
+      "Project setup",
+      "Page layouts",
+      "Launch checklist",
+    ],
+  ],
+  [
+    "Foundations",
+    ["Themes", "Design tokens", "Typography", "Icons", "Local storage"],
+  ],
   [
     "Components",
     [
       "Buttons",
       "Text input",
       "Selection controls",
+      "Slider",
       "Card",
       "Segmented control",
       "Feedback",
       "Dropdowns",
       ...Object.keys(extra),
+      ...Object.keys(additions),
     ],
   ],
   [
@@ -108,7 +131,9 @@ export function Example({ title, description, code, children }) {
           </Code>
         </>
       ) : (
-        <Code>{code}</Code>
+        <Code lang={additions[title] ? "tsx" : "jsx"}>
+          {additions[title] ? exampleCode(title, code, false) : code}
+        </Code>
       )}
     </section>
   );
@@ -206,7 +231,16 @@ function Motions() {
     </>
   );
 }
-export function Docs({ children, tokens, picker, toast, search, active }) {
+export function Docs({
+  appearance,
+  update: applyTheme,
+  children,
+  tokens,
+  picker,
+  toast,
+  search,
+  active,
+}) {
   const [menu, toggle] = useState(false);
   const [fruit, update] = useState("Weekly");
   const index = Math.max(
@@ -216,14 +250,18 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
   const { title, group } = pages[index];
   useEffect(() => {
     document.title = title + " · Forma Docs";
-    window.scrollTo(0, 0);
+    if (active === "faq") {
+      const heading = document.getElementById("faq");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start" });
+    } else window.scrollTo(0, 0);
     const link = document.querySelector(".doc-index [aria-current]");
     if (link)
       link.closest(".doc-index").scrollTop = Math.max(0, link.offsetTop - 300);
     return () => {
       document.title = "Forma Studio";
     };
-  }, [title]);
+  }, [title, active]);
   return (
     <div className="docs forma-page">
       <div className="doc-index">
@@ -262,18 +300,60 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
                   patterns for building consistent interfaces.
                 </p>
                 <p>
-                  Try the examples below. Use the gear to change the theme, then
-                  open Example to see the same choices in Arena, Folio and
-                  DriveOnGo.
+                  Follow the guides below to build a Field notes app. If Forma
+                  is already installed, start with Project setup. Open Example
+                  to try all four layouts with the theme you choose in Settings.
                 </p>
               </>
             )}
+            {title === "Project setup" && <ProjectSetup Code={Code} />}
+            {title === "Page layouts" && <PageLayouts Code={Code} />}
+            {title === "Launch checklist" && <LaunchGuide Code={Code} />}
             {title === "Installation" && (
               <>
                 <p className="intro">
                   Use the hosted kit for standalone widgets or install the React
                   package for an existing app. Both include the same components
                   and motion styles.
+                </p>
+                <h2>React / Next.js</h2>
+                <h3>1. Install from GitHub</h3>
+                <p>
+                  With Git installed, run this from your React 19 app’s root.
+                  npm downloads a prebuilt release from GitHub. You don’t need
+                  an npm account or a separate copy of Forma.
+                </p>
+                <Code lang="sh">{installCommand}</Code>
+                <p>
+                  Keep the version tag in the command. The default branch holds
+                  Studio source. Commit <code>package.json</code> and{" "}
+                  <code>package-lock.json</code> to share the same release with
+                  your team.
+                </p>
+                <h3>2. Load the stylesheet</h3>
+                <p>
+                  <strong>React with Vite</strong> — In src/main.jsx or
+                  src/main.tsx, add the following line before your app CSS. Keep
+                  your existing createRoot call. The package shares your app’s
+                  React runtime.
+                </p>
+                <Code lang="js">
+                  {'import "@anish-thapa4/forma/styles.css";'}
+                </Code>
+                <p>
+                  <strong>Next.js</strong> — Import the same stylesheet once in
+                  app/layout.tsx or pages/_app.tsx. Keep the “use client”
+                  directive at the top of interactive component files in the App
+                  Router.
+                </p>
+                <h3>3. Build your first page</h3>
+                <p>
+                  Continue to{" "}
+                  <a className="underline" href="#project-setup">
+                    Project setup
+                  </a>{" "}
+                  for the file tree, CSS imports and a working page in Vite or
+                  Next.js.
                 </p>
                 <h2>HTML / JavaScript</h2>
                 <h3>1. Load the stylesheet</h3>
@@ -288,7 +368,7 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
                   Put the div and script in the body outside any existing React
                   root. The hosted module includes React and applies the default
                   theme. Give each widget a unique container. For controls that
-                  share React state with your app, use the package below.
+                  share React state with your app, use the React package above.
                 </p>
                 <Code lang="html">{`<link rel="stylesheet" href="${kit}forma.css">
 
@@ -310,95 +390,39 @@ export function Docs({ children, tokens, picker, toast, search, active }) {
                   hosted base URL with your local preview URL plus /kit/. Hosted
                   sites receive updates after the Pages deployment.
                 </p>
-                <h2>React / Next.js</h2>
-                <h3>1. Pack Forma locally</h3>
-                <p>
-                  Use React and React DOM 19. JavaScript works without
-                  TypeScript. For typed projects use TypeScript 5.4 or newer. In
-                  the Forma folder, run the following commands. Packing builds
-                  and checks the library without publishing it.
-                </p>
-                <Code lang="sh">{"npm ci\nnpm pack"}</Code>
-                <h3>2. Install in your app</h3>
-                <p>
-                  From your project root, copy the archive into a vendor folder
-                  and install it. Adjust the source path if Forma lives
-                  elsewhere. Keep the archive with your project so CI can
-                  install it too.
-                </p>
-                <Code lang="sh">{`mkdir -p vendor
-cp ~/Downloads/Forma/anish-thapa4-forma-0.1.0.tgz vendor/
-npm install ./vendor/anish-thapa4-forma-0.1.0.tgz`}</Code>
-                <h3>3. Choose your app entry point</h3>
-                <p>
-                  <strong>React with Vite</strong> — In src/main.jsx or
-                  src/main.tsx, add the following line before your app CSS. Keep
-                  your existing createRoot call. The package shares your app’s
-                  React runtime.
-                </p>
-                <Code lang="js">
-                  {'import "@anish-thapa4/forma/styles.css";'}
-                </Code>
-                <p>
-                  <strong>Next.js</strong> — Import the same stylesheet once in
-                  app/layout.tsx or pages/_app.tsx. Keep the “use client”
-                  directive at the top of interactive component files in the App
-                  Router.
-                </p>
-                <h3>4. Try it in React with Vite</h3>
-                <p>
-                  Save this as src/SyncSetting.jsx or src/SyncSetting.tsx. It
-                  works in either language. For Next.js, add{" "}
-                  <code>"use client";</code> above the imports.
-                </p>
-                <Code lang="jsx">{`import { useState } from "react";
-import { Toggle } from "@anish-thapa4/forma";
-
-export default function SyncSetting() {
-  const [sync, setSync] = useState(true);
-  return (
-    <label>
-      Auto sync
-      <Toggle label="Auto sync" value={sync} onChange={setSync} />
-    </label>
-  );
-}`}</Code>
-                <p>
-                  In src/App.jsx or src/App.tsx, import the component and render
-                  it inside your existing page. Here’s a minimal example.
-                </p>
-                <Code lang="jsx">{`import SyncSetting from "./SyncSetting";
-
-export default function App() {
-  return <SyncSetting />;
-}`}</Code>
-                <p>
-                  Run <code>npm run dev</code> and click the toggle. See{" "}
-                  <a className="underline" href="#local-storage">
-                    Local storage
-                  </a>{" "}
-                  to remember the setting across visits. The package includes
-                  fonts and motion, so leave the hosted script out of the app.
-                </p>
-                <h3>5. Test and update</h3>
-                <p>
-                  Run npm run build in your app. To update, bump Forma’s version
-                  with npm version patch --no-git-tag-version, run npm pack
-                  again, then copy and install the new filename. The local
-                  package stays on your chosen version until you reinstall it.
-                </p>
               </>
             )}
             {title === "Icons" && <Icons {...{ Code, kit, toast, picker }} />}
             {title === "Local storage" && (
               <StorageGuide Code={Code} kit={kit} />
             )}
+            {title === "Themes" && (
+              <>
+                <Themes appearance={appearance} update={applyTheme} />
+                <Code lang="js">
+                  {'import { apply, defaults } from "@anish-thapa4/forma";\n\napply({ ...defaults, design: "' +
+                    appearance.design +
+                    '", mode: "' +
+                    appearance.mode +
+                    '" });'}
+                </Code>
+              </>
+            )}
+            {additions[title] && (
+              <Example
+                title={title}
+                description={additions[title][0]}
+                code={additions[title][1]}
+              >
+                <Addition name={title} />
+              </Example>
+            )}
             {title === "Design tokens" && (
               <>
                 <p>
                   Use semantic variables so a preset change updates every
-                  surface. Select a row to copy its CSS reference. Values
-                  reflect the current appearance.
+                  surface. Select a name to copy its CSS variable. Select the
+                  value on the right to copy the current hex color or size.
                 </p>
                 {tokens}
                 <Code lang="css">
@@ -434,7 +458,7 @@ export default function App() {
             {children}
             <Example
               title="Dropdowns"
-              description="Use Compact menu for short lists or Picker sheet for longer choices. Switch styles in Settings to compare the two."
+              description="Automatic opens an anchored menu on desktop and a sheet below 800 px. Drag the sheet header down to close. Choose an override in Settings."
               code={
                 'const [value, setValue] = useState("Weekly");\n\n<Dropdown label="Schedule" variant="' +
                 picker +
@@ -449,30 +473,35 @@ export default function App() {
                 onChange={update}
               />
             </Example>
+            <Arguments title={title} />
             <Motions />
             {title === "Getting started" && (
               <div className="start-links">
-                {["Installation", "Design tokens", "Buttons", "Entrances"].map(
-                  (v, i) => (
-                    <a key={v} href={"#" + slug(v)}>
-                      <b>
-                        {v} <Icon name="lucide:arrow-up-right" size={15} />
-                      </b>
-                      <small>
-                        {
-                          [
-                            "Set up React and Tailwind",
-                            "Explore colors and spacing",
-                            "Try interactive controls",
-                            "Replay motion examples",
-                          ][i]
-                        }
-                      </small>
-                    </a>
-                  ),
-                )}
+                {[
+                  "Installation",
+                  "Project setup",
+                  "Page layouts",
+                  "Launch checklist",
+                ].map((v, i) => (
+                  <a key={v} href={"#" + slug(v)}>
+                    <b>
+                      {v} <Icon name="lucide:arrow-up-right" size={15} />
+                    </b>
+                    <small>
+                      {
+                        [
+                          "Add Forma to your site or React app",
+                          "Organize files and build your first page",
+                          "Try four layouts and copy the code",
+                          "Test, troubleshoot and update your app",
+                        ][i]
+                      }
+                    </small>
+                  </a>
+                ))}
               </div>
             )}
+            {title === "Getting started" && <DeveloperFAQ />}
             <nav aria-label="Guide pages" className="page-links">
               {[index - 1, index + 1].map(
                 (i) =>

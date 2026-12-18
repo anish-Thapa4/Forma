@@ -6,6 +6,19 @@ import { Button } from "../Button/Button.jsx";
 
 export function Dialog({ title, children, close, variant = "" }) {
   const ref = React.useRef();
+  const drag = React.useRef(null);
+  function finishDrag(event) {
+    const start = drag.current;
+    if (!start || start.id !== event.pointerId) return;
+    drag.current = null;
+    const distance = event.clientY - start.y;
+    ref.current.style.removeProperty("translate");
+    if (
+      event.type === "pointerup" &&
+      distance > Math.min(100, ref.current.offsetHeight * 0.28)
+    )
+      dismiss();
+  }
   const [closing, setClosing] = React.useState(false);
   const dismiss = () => setClosing(true);
   React.useLayoutEffect(() => {
@@ -61,7 +74,28 @@ export function Dialog({ title, children, close, variant = "" }) {
         close();
       }}
     >
-      <div className="flex items-center justify-between mb-4">
+      <div
+        className="forma-dialog-title flex items-center justify-between mb-4"
+        onPointerDown={(e) => {
+          if (
+            !e.isPrimary ||
+            e.button !== 0 ||
+            e.target.closest("button") ||
+            !matchMedia("(width < 800px)").matches
+          )
+            return;
+          drag.current = { id: e.pointerId, y: e.clientY };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (drag.current?.id === e.pointerId)
+            ref.current.style.translate =
+              "0 " + Math.max(0, e.clientY - drag.current.y) + "px";
+        }}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+      >
         <h2>{title}</h2>
         <Button variant="icon" aria-label="Close" onClick={dismiss}>
           <Icon name="lucide:x" size={17} />

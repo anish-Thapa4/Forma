@@ -2,7 +2,10 @@ dialog {
   margin: auto;
   color: var(--ink);
   width: min(384px, 100vw - 32px);
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top));
+  overflow: auto;
+  overscroll-behavior: contain;
 }
 @media (width < 800px) {
   dialog.forma-dialog {

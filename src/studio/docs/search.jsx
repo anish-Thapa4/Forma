@@ -18,16 +18,25 @@ const terms = {
   "Staggered reveal": "motion revealOnEntry animation list",
   Dropdowns: "menu picker select",
   "Segmented control": "segments tabs",
+  "Developer FAQ":
+    "frequently asked questions troubleshooting npm 404 github git tag unstyled upgrade migration tailwind",
   "Getting started": "overview quickstart",
+  "Project setup":
+    "tutorial post install project tree folder structure files react vite next.js starter dashboard",
+  "Page layouts":
+    "layout guide appshell dashboard workspace directory reader sidebar page structure",
+  "Launch checklist":
+    "build deploy troubleshoot update upgrade rollback version production",
   Installation:
-    "install npm react vite next.js typescript html setup github pages",
+    "install npm react vite next.js typescript html setup github pages git tag",
   Loading: "spinner wait busy",
   Skeleton: "placeholder shimmer",
-  Navigation: "navbar nav links menu",
+  Navigation: "navbar nav links menu sticky collapse swipe",
   Footer: "links bottom",
   Breadcrumbs: "path navigation",
   "Empty state": "emptystate no results",
   Notice: "alert banner dismiss",
+  Slider: "range numeric volume perch intensity",
   Progress: "loading meter bar",
   Accordion: "details summary disclosure",
   Buttons: "icon tooltip action primary",
@@ -45,7 +54,10 @@ export function SearchDocs({ close, visit }) {
   const [query, set] = useState(""),
     [index, choose] = useState(0);
   const words = query.trim().toLowerCase().split(/\s+/);
-  const results = pages.filter((p) =>
+  const results = [
+    ...pages,
+    { id: "faq", title: "Developer FAQ", group: "Introduction" },
+  ].filter((p) =>
     words.every((w) =>
       [p.title, p.group, terms[p.title]].join(" ").toLowerCase().includes(w),
     ),
@@ -99,6 +111,10 @@ export function SearchDocs({ close, visit }) {
               (index + (e.key === "ArrowDown" ? 1 : -1) + results.length) %
                 results.length,
             );
+          }
+          if (e.key === "Home" || e.key === "End") {
+            e.preventDefault();
+            choose(e.key === "Home" ? 0 : results.length - 1);
           }
           if (e.key === "Enter") visit(results[index]);
         }}

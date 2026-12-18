@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { iconGroups } from "../src/kit/components/Icon/groups.js";
 import { preview } from "vite";
@@ -64,6 +65,80 @@ try {
       .click();
     await p.getByRole("heading", { name, exact: true, level: 1 }).waitFor();
   };
+  await click("Docs");
+  await p.keyboard.press("ControlOrMeta+k");
+  const faqSearch = p.getByRole("combobox", { name: "Search documentation" });
+  await faqSearch.fill("faq");
+  await faqSearch.press("Enter");
+  const faq = p.getByRole("region", { name: "Developer FAQ" });
+  await faq.waitFor();
+  assert.equal(new URL(p.url()).hash, "#faq");
+  const installQuestion = faq.getByRole("button", {
+    name: /Can I install Forma/,
+  });
+  await installQuestion.press("Enter");
+  assert.equal(await installQuestion.getAttribute("aria-expanded"), "true");
+  await faq.getByRole("button", { name: /Why does npm/ }).click();
+  assert.equal(await installQuestion.getAttribute("aria-expanded"), "false");
+  await faq.getByText("npm ls @anish-thapa4/forma", { exact: true }).waitFor();
+  await p.setViewportSize({ width: 320, height: 800 });
+  for (const item of await faq.getByRole("button").all()) {
+    await item.click();
+    assert.equal(
+      await p.evaluate(() => document.documentElement.scrollWidth),
+      320,
+    );
+  }
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await topic("Project setup");
+  const tree = p.locator(".guide pre").first();
+  assert.match(await tree.innerText(), /main.jsx/);
+  await click("Next.js");
+  assert.match(await tree.innerText(), /layout.jsx/);
+  await click("Add note");
+  await p.getByText("Notes saved · 1").waitFor();
+  await topic("Page layouts");
+  await click("Published");
+  assert.equal(
+    await p.locator(".layout-sample progress").getAttribute("value"),
+    "7",
+  );
+  await click("Workspace");
+  await click("Evening walk");
+  await p.getByText("Take the ridge.", { exact: true }).waitFor();
+  await click("Directory");
+  assert.equal(await p.locator(".layout-sample .directory .card").count(), 3);
+  await click("Reader");
+  await click("Dusk");
+  await p.getByRole("heading", { name: "Dusk" }).waitFor();
+  assert.match(await p.locator(".guide pre").innerText(), /layout="reader"/);
+  // Switching back to a previous layout must replace the current preview.
+  for (const name of [
+    "Dashboard",
+    "Workspace",
+    "Directory",
+    "Reader",
+    "Dashboard",
+  ]) {
+    await click(name);
+    const sample = p.locator(".layout-sample");
+    assert.equal(await sample.count(), 1);
+    assert.equal(await sample.locator(".shell").count(), 1);
+    assert.equal(
+      await sample.locator(".shell > ." + name.toLowerCase()).count(),
+      1,
+    );
+    const example = p.locator(".guide pre");
+    assert.equal(await example.count(), 1);
+    assert.ok(
+      (await example.innerText()).includes(
+        'layout="' + name.toLowerCase() + '"',
+      ),
+    );
+  }
+  await topic("Launch checklist");
+  await p.getByText("The controls look unstyled", { exact: true }).click();
+  assert.equal(await p.locator(".setup-guide details[open]").count(), 1);
   await p.keyboard.press("ControlOrMeta+k");
   const find = p.getByRole("combobox", { name: "Search documentation" });
   await find.fill("motion");
@@ -79,9 +154,82 @@ try {
   await find.fill("checkbox");
   await find.press("Enter");
   await p.getByRole("heading", { name: "Selection controls" }).waitFor();
+  const background = (selector) =>
+    p
+      .locator(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+  assert.equal(await background(".demo .toggle-thumb"), "rgb(255, 255, 255)");
+  await topic("Slider");
+  assert.equal(await background(".forma-slider-thumb"), "rgb(255, 255, 255)");
+  const volume = p.getByRole("slider", { name: "Volume" });
+  await volume.press("ArrowRight");
+  assert.equal(await volume.inputValue(), "70");
+  assert.equal(await volume.getAttribute("aria-valuetext"), "70%");
+  await click("HTML / JavaScript");
+  assert.match(await p.locator(".guide pre").innerText(), /h\(Slider,/);
   await topic("Navigation");
   await click("Stats");
   await p.getByText("10 wins · 2 draws · 2 losses").waitFor();
+  const navbar = p.getByRole("region", { name: "Navbar preview" });
+  await navbar.evaluate((el) => (el.scrollTop = 180));
+  await navbar.getByRole("button", { name: "Expand navigation" }).click();
+  await navbar
+    .locator(".forma-settle")
+    .evaluate((el) =>
+      Promise.allSettled(el.getAnimations().map((a) => a.finished)),
+    );
+  await navbar.getByRole("button", { name: "Table" }).click();
+  await p.getByText("1. Oakridge FC · 32 points").waitFor();
+  await topic("Themes");
+  await p.getByRole("button", { name: /^Terrace/ }).click();
+  await p.waitForSelector("html[data-design=Terrace]");
+  await p.getByRole("button", { name: /^Classic/ }).click();
+  await topic("Design tokens");
+  await p.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: async (text) => {
+          window.testCopy = text;
+        },
+      },
+    });
+  });
+  await click("Copy var(--accent)");
+  assert.equal(await p.evaluate(() => window.testCopy), "var(--accent)");
+  await click("Copy --accent value #c4b5fd");
+  assert.equal(await p.evaluate(() => window.testCopy), "#c4b5fd");
+  await p.evaluate(() => {
+    delete navigator.clipboard;
+    delete window.testCopy;
+  });
+  for (const value of (
+    await p.locator(".token-value code").allTextContents()
+  ).slice(0, 11)) {
+    assert.match(value, /^#[0-9a-f]{6}$/i);
+  }
+  await topic("ProgressRing");
+  assert.equal(await animation(".forma-progress-ring"), "none");
+  await p.getByRole("slider").press("End");
+  assert.equal(
+    await p.getByRole("progressbar").getAttribute("aria-valuenow"),
+    "100",
+  );
+  await topic("RoadmapChecklist");
+  await p.getByRole("checkbox", { name: "Take field notes" }).check();
+  await p.getByText("Field guide · 2 / 3").waitFor();
+  await topic("TimelineScrubber");
+  await p.getByRole("slider").press("End");
+  await p.getByText("Publish the guide", { exact: true }).waitFor();
+  await topic("InlineTerm");
+  await click("twilight");
+  await p.getByRole("dialog", { name: "twilight" }).waitFor();
+  await p.keyboard.press("Escape");
+  await topic("Quiz");
+  await p.getByRole("radio", { name: "Dawn" }).check();
+  await p.getByText("Correct. Dawn precedes sunrise.").waitFor();
+  await p.getByRole("heading", { name: "Arguments" }).waitFor();
   await topic("Footer");
   await p.locator(".forma-footer a").last().click();
   await p.locator(".guide h1").filter({ hasText: "Installation" }).waitFor();
@@ -156,6 +304,16 @@ try {
   await click("Next step");
   await p.locator(".motion-panel").getByText("In progress").waitFor();
   await topic("Action feedback");
+  assert.equal(await animation(".motion-canvas .motion-tile"), "forma-confirm");
+  await click("Ring");
+  assert.equal(await animation(".motion-canvas .motion-tile"), "forma-ring");
+  const bell = p.locator(".motion-canvas .motion-tile svg");
+  assert.equal(
+    await bell.evaluate((el) => el.getBoundingClientRect().width),
+    18,
+  );
+  await click("Replay animation");
+  assert.equal(await animation(".motion-canvas .motion-tile"), "forma-ring");
   await click("Shake");
   assert.equal(await animation(".motion-canvas .motion-tile"), "forma-shake");
   await topic("Entrances");
@@ -204,7 +362,7 @@ try {
     await p
       .locator(".placeholder-image rect")
       .evaluate((el) => getComputedStyle(el).fill),
-    "rgb(59, 130, 246)",
+    "rgb(37, 99, 235)",
   );
   await topic("Selection controls");
   const checkbox = p.getByRole("checkbox", { name: "Remember me" });
@@ -222,7 +380,7 @@ try {
     );
     assert.equal(
       await el.evaluate((node) => getComputedStyle(node).backgroundColor),
-      "rgb(59, 130, 246)",
+      "rgb(37, 99, 235)",
     );
   }
   await settings();
@@ -510,6 +668,13 @@ try {
     await click("Docs");
   }
   await click("Example");
+  await click("Reader");
+  await click("Increase text size");
+  await p.getByText("20 px").waitFor();
+  await click("Next");
+  await p.getByRole("heading", { name: "The midday street" }).waitFor();
+  await click("Previous");
+  await p.getByRole("heading", { name: "Before sunrise" }).waitFor();
   for (const [layout, component] of [
     ["Workspace", "Transitions"],
     ["Directory", "Staggered reveal"],
@@ -564,7 +729,15 @@ try {
     );
   }
   await p.goto(server.resolvedUrls.local[0] + "#installation");
-  const hosted = await p.locator(".guide pre code").first().innerText();
+  const snippets = p.locator(".guide pre code");
+  const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+  assert.equal(
+    await snippets.first().innerText(),
+    "npm install github:anish-thapa4/Forma#v" + version,
+  );
+  const hosted = await snippets
+    .filter({ hasText: "<script type=" })
+    .innerText();
   const kit = "https://anish-thapa4.github.io/Forma/kit/";
   for (const file of ["forma.css", "forma.js"])
     assert.ok(hosted.includes(kit + file));

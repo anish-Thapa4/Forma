@@ -21,3 +21,6 @@ export { Breadcrumbs } from "./components/Breadcrumbs/Breadcrumbs.jsx";
 export { EmptyState } from "./components/EmptyState/EmptyState.jsx";
 export { SearchField } from "./components/SearchField/SearchField.jsx";
 export { Icon } from "./components/Icon/Icon.jsx";
+export { Slider } from "./components/Slider/Slider.jsx";
+export * from "./components/Reader.jsx";
+export * from "./components/Tools.jsx";

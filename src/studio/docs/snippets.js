@@ -6,7 +6,7 @@ const hosted = {
     'h(Button, { variant: "primary", onClick: () => alert("Saved") }, "Save")',
   "Text input":
     'h("label", null, "Project name", h("input", { className: "field", placeholder: "Untitled project" }))',
-  Card: 'h("article", { className: "card" }, "Match report")',
+  Card: 'h(Card, { label: "Mountain view", onMove: delta => console.log(delta) }, "Mountain view")',
   "Selection controls":
     'h(Toggle, { label: "Notifications", value: on, onChange: setOn })',
   "Segmented control":
@@ -20,10 +20,12 @@ const hosted = {
     'visible && h(Notice, { title: "Offline", onDismiss: () => setVisible(false) }, "Changes are stored locally.")',
   Accordion:
     'h(Accordion, { items: [{ title: "Where are notes stored?", content: "On this device." }] })',
+  Slider:
+    'h(Slider, { label: "Volume", value: volume, step: 5, format: n => n + "%", onChange: setVolume })',
   Progress: 'h(Progress, { label: "Importing notes", value: 3, max: 5 })',
   Pagination: "h(Pagination, { page, total: 5, onChange: setPage })",
   Navigation:
-    'h(Navigation, { label: "League", values: ["Clubs", "Table", "Stats"], value: page, onChange: setPage })',
+    'h(Navigation, { sticky: true, label: "League", values: ["Clubs", "Table", "Stats"], value: page, onChange: setPage })',
   Loading: 'h(Loading, { label: "Loading scores" })',
   Skeleton: "h(Skeleton, { lines: 3 })",
   Footer: 'h(Footer, { links: [{ label: "Help", href: "#help" }] }, "My site")',
@@ -33,7 +35,7 @@ const hosted = {
     'h(EmptyState, { title: "No results", action: h(Button, { onClick: () => location.reload() }, "Retry") }, "Check your connection.")',
 };
 export function exampleCode(title, code, browser) {
-  if (!hosted[title]) return code;
+  if (browser && !hosted[title]) return code;
   const [state, view] = code.startsWith("const ")
     ? code.split("\n\n", 2)
     : ["", code];
@@ -55,7 +57,7 @@ export function exampleCode(title, code, browser) {
   }
   return `"use client";
 
-${state ? 'import { useState } from "react";\n' : ""}${names.length ? "import { " + names.join(", ") + ' } from "@anish-thapa4/forma";\n' : ""}
+${state ? "import { " + (state.includes("useRef") ? "useRef" : "useState") + ' } from "react";\n' : ""}${names.length ? "import { " + names.join(", ") + ' } from "@anish-thapa4/forma";\n' : ""}
 export default function Demo() {
   ${state ? state + "\n  " : ""}return (
     <>

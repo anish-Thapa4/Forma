@@ -59,19 +59,31 @@ function Menu({ anchor, close, children }) {
   );
 }
 
+const query = "(width < 800px)";
+function subscribeWidth(callback) {
+  const media = matchMedia(query);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
 export function Dropdown({
   label,
   value,
   values,
   onChange,
-  variant = "Compact menu",
+  variant = "Automatic",
   descriptions = {},
   shortTooltip = false,
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
   const id = useId();
-  const sheet = variant === "Picker sheet";
+  const narrow = React.useSyncExternalStore(
+    subscribeWidth,
+    () => matchMedia(query).matches,
+    () => false,
+  );
+  const sheet =
+    variant === "Picker sheet" || (variant === "Automatic" && narrow);
   const close = React.useCallback(() => setOpen(false), []);
   function returnFocus() {
     close();
@@ -155,7 +167,10 @@ export function Dropdown({
     );
   }
   return (
-    <div className="forma-dropdown" data-style={variant}>
+    <div
+      className="forma-dropdown"
+      data-style={sheet ? "Picker sheet" : "Compact menu"}
+    >
       <span>{label}</span>
       <Action
         ref={trigger}

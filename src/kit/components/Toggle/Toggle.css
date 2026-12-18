@@ -29,15 +29,13 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: white;
-  box-shadow:
-    0 1px 3px #0002,
-    0 1px 2px #0001;
+  box-shadow: var(--thumb-shadow);
 }
 .switch[aria-checked="true"] .toggle-track {
   background: var(--accent);
 }
 .switch[aria-checked="true"] .toggle-thumb {
-  background: var(--accent-ink);
+  background: var(--accent-thumb);
   transform: translateX(calc(var(--toggle-width) - var(--toggle-height)));
 }
 .switch:focus-visible {

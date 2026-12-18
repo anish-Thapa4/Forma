@@ -13,28 +13,38 @@ export function SelectionGroup({
   icons = [],
   navigation = false,
   sticky = false,
+  scrollRef,
   shortTooltip = false,
 }) {
+  const start = React.useRef(null);
   const [compact, setCompact] = React.useState(false);
   const group = useIndicator(compact ? null : value);
   React.useEffect(() => {
     if (!sticky) return;
-    let last = window.scrollY;
+    const target = scrollRef?.current ?? window;
+    const position = () =>
+      target === window ? window.scrollY : target.scrollTop;
+    let last = position();
     function scroll() {
-      const y = window.scrollY;
-      if (Math.abs(y - last) > 5 || y < 60) {
+      const y = position();
+      // Ignore small scroll adjustments from focus and scroll anchoring during expansion.
+      if (Math.abs(y - last) > 16 || y < 60) {
         setCompact(
           y > 90 && y > last && !group.current?.matches(":has(:focus-visible)"),
         );
         last = y;
       }
     }
-    window.addEventListener("scroll", scroll, { passive: true });
-    return () => window.removeEventListener("scroll", scroll);
-  }, [sticky, group]);
+    target.addEventListener("scroll", scroll, { passive: true });
+    return () => target.removeEventListener("scroll", scroll);
+  }, [sticky, group, scrollRef]);
   function choose(next) {
     onChange(next);
-    if (sticky) window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    if (sticky)
+      (scrollRef?.current ?? window).scrollTo({
+        top: 0,
+        behavior: scrollBehavior(),
+      });
   }
   const Group = navigation ? "nav" : "div";
   return (
@@ -48,6 +58,25 @@ export function SelectionGroup({
           ? "forma-nav " + (compact ? "forma-compact" : "forma-settle")
           : "segments")
       }
+      onTouchStart={(e) => {
+        start.current =
+          navigation && !compact && e.touches.length === 1
+            ? e.touches[0]
+            : null;
+      }}
+      onTouchCancel={() => {
+        start.current = null;
+      }}
+      onTouchEnd={(e) => {
+        const origin = start.current;
+        start.current = null;
+        if (!origin) return;
+        const dx = e.changedTouches[0].clientX - origin.clientX;
+        const dy = e.changedTouches[0].clientY - origin.clientY;
+        if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        const next = values[values.indexOf(value) - Math.sign(dx)];
+        if (next !== undefined) choose(next);
+      }}
       data-sticky={sticky || undefined}
     >
       {compact ? (

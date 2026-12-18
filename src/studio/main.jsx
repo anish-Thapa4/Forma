@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Dropdown } from "../kit/dropdown.jsx";
 import { SearchDocs, SearchButton } from "./docs/search.jsx";
+import { MoveCard } from "./docs/additions.jsx";
 import { Docs, Example } from "./docs/docs.jsx";
 import { Layouts } from "./layouts/layouts.jsx";
 import { Action } from "../kit/action.jsx";
@@ -12,6 +13,7 @@ import {
   Button,
   Segments,
   Toggle,
+  Slider,
   Checkbox,
   Radio,
   Dialog,
@@ -27,6 +29,15 @@ import {
 import "../kit/forma.css";
 import "./studio.css";
 import { storage, readAppearance, readPicker } from "./storage.js";
+import { configurePerch } from "../kit/perch.js";
+function readPerch() {
+  const saved = storage.read("perch");
+  return {
+    intensity: Number.isFinite(saved?.intensity)
+      ? Math.max(0, Math.min(100, saved.intensity))
+      : 50,
+  };
+}
 const initial = readAppearance();
 apply(initial);
 const icon = (name) => <Icon name={name} size={16} />;
@@ -54,6 +65,7 @@ function Placeholder() {
   );
 }
 function Components({ open, toast }) {
+  const [volume, setVolume] = useState(65);
   const [liked, like] = useState(false),
     [enabled, enable] = useState(true),
     [view, setView] = useState("Weekly");
@@ -140,28 +152,47 @@ function Components({ open, toast }) {
         </div>
       </Example>
       <Example
-        title="Card"
-        description="Group related content on a surface. Use the panel class for a larger container with a shadow."
+        title="Slider"
+        description="Drag the thumb or use the arrow keys to adjust a number. Set min, max and step to define the range. The format function supplies the visible and spoken value."
         code={
-          '<article className="card">\n  <h3>Mountain view</h3>\n  <p>Image placeholder</p>\n</article>'
+          'const [volume, setVolume] = useState(65);\n\n<Slider label="Volume" value={volume} step={5} format={n => n + "%"} onChange={setVolume} />'
         }
       >
         <div className="sample-content">
-          <Placeholder />
-          <div className="row between">
-            <div>
-              <h2>Mountain view</h2>
-              <p>Image placeholder</p>
-            </div>
-            <Button
-              variant="icon forma-nudge-hover"
-              aria-label="Preview image"
-              onClick={() => open("Mountain view")}
-            >
-              {icon("lucide:arrow-up-right")}
-            </Button>
-          </div>
+          <Slider
+            label="Volume"
+            value={volume}
+            step={5}
+            format={(n) => n + "%"}
+            onChange={setVolume}
+          />
         </div>
+      </Example>
+      <Example
+        title="Card"
+        description="Hold the handle briefly, then drag the card within its frame. You can also focus the handle and use the arrow keys."
+        code={
+          '<Card label="Mountain view" onMove={delta => console.log(delta)}>Mountain view</Card>'
+        }
+      >
+        <MoveCard>
+          <div className="sample-content">
+            <Placeholder />
+            <div className="row between">
+              <div>
+                <h2>Mountain view</h2>
+                <p>Image placeholder</p>
+              </div>
+              <Button
+                variant="icon forma-nudge-hover"
+                aria-label="Preview image"
+                onClick={() => open("Mountain view")}
+              >
+                {icon("lucide:arrow-up-right")}
+              </Button>
+            </div>
+          </div>
+        </MoveCard>
       </Example>
       <Example
         title="Segmented control"
@@ -207,6 +238,15 @@ function Components({ open, toast }) {
   );
 }
 function Tokens({ toast }) {
+  const styles = getComputedStyle(document.documentElement);
+  async function copy(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast("Copied " + value);
+    } catch {
+      toast("Clipboard unavailable");
+    }
+  }
   return (
     <section className="card token-list">
       {[
@@ -219,36 +259,51 @@ function Tokens({ toast }) {
         "active",
         "on-active",
         "accent",
+        "accent-ink",
+        "accent-thumb",
         "panel",
         "radius",
         "control",
         "field",
         "pill",
-      ].map((x) => (
-        <Action
-          ref={revealOnEntry}
-          className="row token forma-press"
-          tooltip={"Copy --" + x}
-          key={x}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText("var(--" + x + ")");
-              toast("Copied --" + x);
-            } catch {
-              toast("Clipboard unavailable");
-            }
-          }}
-        >
-          <i style={{ background: "var(--" + x + ")" }} />
-          --{x}
-          <code>
-            {getComputedStyle(document.documentElement).getPropertyValue(
-              "--" + x,
-            )}
-          </code>
-          {icon("lucide:copy")}
-        </Action>
-      ))}
+      ].map((name) => {
+        const variable = "--" + name;
+        const reference = "var(" + variable + ")";
+        const raw = styles.getPropertyValue(variable).trim();
+        const value = /^#[0-9a-f]{3}$/i.test(raw)
+          ? raw.replace(/[0-9a-f]/gi, (digit) => digit + digit)
+          : raw;
+        const color = value.startsWith("#");
+        return (
+          <div className="row token" key={name} ref={revealOnEntry}>
+            <Action
+              className="row token-name forma-press"
+              aria-label={"Copy " + reference}
+              tooltip={"Copy " + reference}
+              onClick={() => copy(reference)}
+            >
+              <i
+                aria-hidden="true"
+                style={
+                  color
+                    ? { background: reference }
+                    : { borderRadius: reference, background: "var(--soft)" }
+                }
+              />
+              {variable}
+            </Action>
+            <Action
+              className="row token-value forma-press"
+              aria-label={"Copy " + variable + " value " + value}
+              tooltip={"Copy " + value}
+              onClick={() => copy(value)}
+            >
+              <code>{value}</code>
+              {icon("lucide:copy")}
+            </Action>
+          </div>
+        );
+      })}
     </section>
   );
 }
@@ -287,6 +342,16 @@ function Studio() {
   }
   const draft = React.useRef(null);
   const lastLayout = React.useRef("Dashboard");
+  const [perch, setPerch] = useState(readPerch);
+  useEffect(() => {
+    configurePerch(perch);
+  }, [perch]);
+  function changePerch(change) {
+    const next = { ...perch, ...change };
+    setPerch(next);
+    if (!storage.save("perch", next))
+      toast("Feedback settings kept in this tab only");
+  }
   const [picker, setPicker] = useState(readPicker);
   useEffect(
     () =>
@@ -295,6 +360,7 @@ function Studio() {
         apply(next);
         set(next);
         setPicker(readPicker());
+        setPerch(readPerch());
       }),
     [],
   );
@@ -403,7 +469,8 @@ function Studio() {
               aria-label="Reset appearance"
               onClick={() => {
                 update(defaults);
-                choosePicker("Compact menu");
+                choosePicker("Automatic");
+                changePerch({ intensity: 50 });
               }}
             >
               {icon("lucide:rotate-ccw")}
@@ -426,7 +493,7 @@ function Studio() {
             <fieldset className="picker-preference">
               <legend>Dropdown style</legend>
               <div className="row between">
-                {["Compact menu", "Picker sheet"].map((style) => (
+                {["Automatic", "Compact menu", "Picker sheet"].map((style) => (
                   <label key={style} className="row">
                     <Radio
                       name="dropdown-style"
@@ -466,6 +533,15 @@ function Studio() {
             <hr />
             {dropdown("headingFont", "Heading font")}
             {dropdown("bodyFont", "Body font")}
+            <hr />
+            <h3>Interaction feedback</h3>
+            <Slider
+              label="Perch intensity"
+              value={perch.intensity}
+              step={5}
+              format={(n) => n + "%"}
+              onChange={(intensity) => changePerch({ intensity })}
+            />
             <div className="row between">
               Reduce motion
               <Toggle
@@ -520,6 +596,8 @@ function Studio() {
       <main className="studio">
         {tab === "Docs" ? (
           <Docs
+            appearance={a}
+            update={update}
             active={active}
             toast={toast}
             search={<SearchButton open={() => open("Search")} />}
@@ -570,9 +648,9 @@ function Studio() {
             ) : (
               <p>
                 {modal === "About Forma Studio"
-                  ? "Forma Studio 0.1.0 · A foundation for building interfaces with shared components, themes and motion."
+                  ? "Forma Studio 0.2.0 · A foundation for building interfaces with shared components, themes and motion."
                   : modal === "Forma Studio"
-                    ? "Forma 0.1.0 · Adjust appearance to preview shared controls and layouts. Settings stay in this browser. Export and import transfer appearance only. Each site uses its own storage key. Select a token to copy its CSS reference."
+                    ? "Forma 0.2.0 · Adjust appearance to preview shared controls and layouts. Settings stay in this browser. Export and import transfer appearance only. Each site uses its own storage key. Select a token name to copy its CSS reference or its value to copy the literal."
                     : modal === "Button details"
                       ? "Secondary buttons use a surface fill, a fine border and the current text color."
                       : "Press Escape or use the close button to return to the preview."}

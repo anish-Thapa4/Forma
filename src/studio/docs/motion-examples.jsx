@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Icon, Button, Segments } from "../../kit/ui.jsx";
+import { Icon, Button, Segments, Slider } from "../../kit/ui.jsx";
 
 const feedback = {
   Confirm: [
@@ -61,21 +61,22 @@ export function MotionExamples({ title, Code }) {
               </div>
             </div>
           </div>
-          <label className="speed">
-            Duration
-            <input
-              aria-label="Duration in milliseconds"
-              type="range"
-              min="100"
-              max="900"
-              step="50"
+          <div
+            onPointerUp={() => replay((n) => n + 1)}
+            onKeyUp={(e) => {
+              if (e.key !== "Tab") replay((n) => n + 1);
+            }}
+          >
+            <Slider
+              label="Duration"
+              min={100}
+              max={900}
+              step={50}
               value={duration}
-              onChange={(e) => setDuration(Number(e.target.value))}
-              onPointerUp={() => replay((n) => n + 1)}
-              onKeyUp={() => replay((n) => n + 1)}
+              format={(n) => n + " ms"}
+              onChange={setDuration}
             />
-            <output>{duration} ms</output>
-          </label>
+          </div>
           <div className="row between wrap">
             {again}
             <Button

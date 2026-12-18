@@ -919,3 +919,29 @@
 .app-directory .forma-notice .btn {
   margin-top: 6px;
 }
+.reader-scroll {
+  height: clamp(290px, 52dvh, 570px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-block: 20px;
+  padding: 4px 14px 20px 4px;
+  scrollbar-gutter: stable;
+}
+.reader-prose {
+  font:
+    18px/1.7 "Source Serif 4 Variable",
+    serif;
+}
+.reader-prose p {
+  margin: 1.1em 0;
+}
+.reader-prose h3 {
+  font: 700 1.2em var(--heading-face);
+}
+@container (max-width:375px) {
+  .layout-bar .segments {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: var(--radius);
+  }
+}
